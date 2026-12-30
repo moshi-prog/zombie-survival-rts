@@ -5,7 +5,7 @@ A **3D Micro-Voxel Open-World Zombie Survival RTS** inspired by classic **Warcra
 
 - **No Level-by-Level Campaigns:** One continuous, **infinite procedural 3D open world** generated deterministically from a world seed. Explore freely, scout new urban/wilderness sectors, build bases and outposts anywhere, and survive escalating nights.
 - **No Classic RTS Minimap:** The HUD intentionally omits a Warcraft-style minimap / navigation radar (reserved for a custom in-world navigation feature to be designed later).
-- **Art & Progression Style:** True **3D `.glb` micro-voxel world** (`4.0m × 4.0m` grid, `0.20m` world voxels, `0.06m` 7-node articulated characters animated via `voxel_unit_animator.gd`) paired with crisp 2D portraits/icons from `assets/ui/`.
+- **Art & Progression Style:** True **3D `.glb` open-world RTS** (`4.0m × 4.0m` grid, `Y = 0.0` grounded) combining our approved **micro-voxel buildings** with **clean stylized flat-shaded low-poly walls, spikes/traps, and articulated 7-node units/Commanders** (BrainchildPL-inspired tapered logs, beveled armor, sharp spikes—not overly blocky cubes; animated via `voxel_unit_animator.gd`), paired with crisp 2D portraits/icons from `assets/ui/`.
 
 ---
 
