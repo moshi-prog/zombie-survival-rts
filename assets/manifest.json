@@ -1,0 +1,966 @@
+{
+  "game_title": "Urban Outbreak \u2014 Voxel Zombie Survival RTS",
+  "target_engine": "Godot 4.8",
+  "setting_and_theme": "Ruined Urban City Micro-Voxel Zombie Survival (overgrown concrete/brick city ruins, fortified steel barricades, military checkpoints, scrap foundries, blue-accented survivor squad vs. sickly green/toxic zombie horde)",
+  "art_style": "Pre-rendered 3D micro-voxel 3/4 top-down RTS sprites (consistent top-left golden sunlight, soft contact shadows, crisp MagicaVoxel bevels, clean transparent RGBA alpha)",
+  "resources": {
+    "wood": {
+      "display_name": "Wood",
+      "description": "Salvaged timber & overgrown city trees",
+      "icon": "assets/ui/icon_wood.png"
+    },
+    "primary": {
+      "display_name": "Scrap",
+      "description": "Urban scrap metal salvaged from rusted cars and ruins",
+      "icon": "assets/ui/icon_primary.png"
+    }
+  },
+  "base_tile_size_px": 128,
+  "unit_convention": {
+    "default_facing": "right",
+    "flip_h_for_left": true,
+    "grid": {
+      "cols": 4,
+      "rows": 4
+    },
+    "rows": {
+      "0": "idle",
+      "1": "walk",
+      "2": "attack_or_gather",
+      "3": "death"
+    },
+    "feet_alignment": "bottom_center_of_cell",
+    "team_accents": {
+      "player": "cobalt_blue",
+      "zombies": "sickly_green_and_toxic_acid"
+    }
+  },
+  "terrain_and_props": [
+    {
+      "path": "assets/terrain/ground_main_1.png",
+      "category": "terrain_tile",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "seamless": true,
+      "transparent": false,
+      "description": "Seamless walkable cracked concrete & wild city grass ground tile"
+    },
+    {
+      "path": "assets/terrain/ground_main_2.png",
+      "category": "terrain_tile",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "seamless": true,
+      "transparent": false,
+      "description": "Seamless overgrown concrete slab ground variation tile"
+    },
+    {
+      "path": "assets/terrain/ground_dirt.png",
+      "category": "terrain_tile",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "seamless": true,
+      "transparent": false,
+      "description": "Seamless cleared packed earth / compound path ground tile"
+    },
+    {
+      "path": "assets/terrain/ground_blight.png",
+      "category": "terrain_tile",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "seamless": true,
+      "transparent": false,
+      "description": "Seamless infested dark sludge & glowing green blight ground tile"
+    },
+    {
+      "path": "assets/terrain/ground_water.png",
+      "category": "terrain_tile",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "seamless": true,
+      "transparent": false,
+      "description": "Seamless impassable flooded urban canal water tile"
+    },
+    {
+      "path": "assets/resources/resource_wood_1.png",
+      "category": "resources",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "transparent": true,
+      "description": "Overgrown urban pine tree & salvage logs (Wood node 1)"
+    },
+    {
+      "path": "assets/resources/resource_wood_2.png",
+      "category": "resources",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "transparent": true,
+      "description": "Twin urban trees & lumber stack (Wood node 2)"
+    },
+    {
+      "path": "assets/resources/resource_wood_depleted.png",
+      "category": "resources",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "transparent": true,
+      "description": "Chopped tree stumps & woodchips (Depleted Wood)"
+    },
+    {
+      "path": "assets/resources/resource_primary_full.png",
+      "category": "resources",
+      "size_px": [
+        256,
+        256
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "transparent": true,
+      "description": "Rich urban scrap heap & wrecked car (Full Scrap node)"
+    },
+    {
+      "path": "assets/resources/resource_primary_depleted.png",
+      "category": "resources",
+      "size_px": [
+        256,
+        256
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "transparent": true,
+      "description": "Stripped rusted chassis skeleton (Depleted Scrap node)"
+    },
+    {
+      "path": "assets/terrain/obstacle_rock_1.png",
+      "category": "terrain",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "transparent": true,
+      "description": "Collapsed concrete & red brick rubble obstacle 1"
+    },
+    {
+      "path": "assets/terrain/obstacle_rock_2.png",
+      "category": "terrain",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "transparent": true,
+      "description": "Jagged highway slab & rebar obstacle 2"
+    },
+    {
+      "path": "assets/terrain/prop_ruin_1.png",
+      "category": "terrain",
+      "size_px": [
+        256,
+        256
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "transparent": true,
+      "description": "Ruined brick corner building & abandoned police cruiser prop"
+    }
+  ],
+  "buildings": [
+    {
+      "path": "assets/buildings/hq_tier1.png",
+      "category": "buildings",
+      "size_px": [
+        384,
+        384
+      ],
+      "footprint_tiles": [
+        3,
+        3
+      ],
+      "transparent": true,
+      "description": "Command HQ Tier 1 (Fortified urban firehouse precinct with blue banners)"
+    },
+    {
+      "path": "assets/buildings/hq_tier2.png",
+      "category": "buildings",
+      "size_px": [
+        384,
+        384
+      ],
+      "footprint_tiles": [
+        3,
+        3
+      ],
+      "transparent": true,
+      "description": "Upgraded Command Fortress Tier 2 (Armored penthouse, twin spotlight turrets, radio spire)"
+    },
+    {
+      "path": "assets/buildings/shelter.png",
+      "category": "buildings",
+      "size_px": [
+        256,
+        256
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "transparent": true,
+      "description": "Supply Shelter (3-story survivor apartment increasing population cap)"
+    },
+    {
+      "path": "assets/buildings/barracks.png",
+      "category": "buildings",
+      "size_px": [
+        384,
+        384
+      ],
+      "footprint_tiles": [
+        3,
+        3
+      ],
+      "transparent": true,
+      "description": "Tactical Combat Barracks (Fortified depot & sandbag yard for training army)"
+    },
+    {
+      "path": "assets/buildings/armory.png",
+      "category": "buildings",
+      "size_px": [
+        256,
+        256
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "transparent": true,
+      "description": "Armory & Scrap Tech Foundry (Upgrades weapons/armor and unlocks Specialist)"
+    },
+    {
+      "path": "assets/buildings/watchtower.png",
+      "category": "buildings",
+      "size_px": [
+        256,
+        288
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "transparent": true,
+      "description": "Defensive Spotlight Guard Watchtower"
+    },
+    {
+      "path": "assets/buildings/wall_segment.png",
+      "category": "buildings",
+      "size_px": [
+        128,
+        128
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "transparent": true,
+      "description": "Modular 1x1 Defensive Barricade Wall"
+    },
+    {
+      "path": "assets/buildings/gate_closed.png",
+      "category": "buildings",
+      "size_px": [
+        256,
+        192
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "transparent": true,
+      "description": "Defensive Checkpoint Gate (Closed) with Alarm Bell"
+    },
+    {
+      "path": "assets/buildings/gate_open.png",
+      "category": "buildings",
+      "size_px": [
+        256,
+        192
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "transparent": true,
+      "description": "Defensive Checkpoint Gate (Open) with Alarm Bell"
+    },
+    {
+      "path": "assets/buildings/construction_site.png",
+      "category": "buildings",
+      "size_px": [
+        256,
+        256
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "transparent": true,
+      "description": "Active Construction Site scaffolding & foundation"
+    },
+    {
+      "path": "assets/buildings/building_rubble.png",
+      "category": "buildings",
+      "size_px": [
+        256,
+        256
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "transparent": true,
+      "description": "Destroyed smoldering building ruins"
+    }
+  ],
+  "enemies": [
+    {
+      "path": "assets/enemies/zombie_hive.png",
+      "category": "enemies",
+      "size_px": [
+        384,
+        384
+      ],
+      "footprint_tiles": [
+        3,
+        3
+      ],
+      "transparent": true,
+      "description": "Infested Urban Zombie Spawner Hive with pulsing green bio-cysts"
+    },
+    {
+      "path": "assets/enemies/zombie_hive_destroyed.png",
+      "category": "enemies",
+      "size_px": [
+        384,
+        384
+      ],
+      "footprint_tiles": [
+        3,
+        3
+      ],
+      "transparent": true,
+      "description": "Cleared / Destroyed Zombie Hive crater"
+    }
+  ],
+  "units_player": [
+    {
+      "path": "assets/units/player/worker_sheet.png",
+      "name": "worker",
+      "category": "units/player",
+      "size_px": [
+        512,
+        512
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 128,
+      "frame_h": 128,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    },
+    {
+      "path": "assets/units/player/melee_sheet.png",
+      "name": "melee",
+      "category": "units/player",
+      "size_px": [
+        512,
+        512
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 128,
+      "frame_h": 128,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    },
+    {
+      "path": "assets/units/player/ranged_sheet.png",
+      "name": "ranged",
+      "category": "units/player",
+      "size_px": [
+        512,
+        512
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 128,
+      "frame_h": 128,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    },
+    {
+      "path": "assets/units/player/specialist_sheet.png",
+      "name": "specialist",
+      "category": "units/player",
+      "size_px": [
+        512,
+        512
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 128,
+      "frame_h": 128,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    },
+    {
+      "path": "assets/units/player/hero_sheet.png",
+      "name": "hero",
+      "category": "units/player",
+      "size_px": [
+        640,
+        640
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 160,
+      "frame_h": 160,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    }
+  ],
+  "units_zombies": [
+    {
+      "path": "assets/units/zombies/zombie_walker_sheet.png",
+      "name": "zombie_walker",
+      "category": "units/zombies",
+      "size_px": [
+        512,
+        512
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 128,
+      "frame_h": 128,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    },
+    {
+      "path": "assets/units/zombies/zombie_runner_sheet.png",
+      "name": "zombie_runner",
+      "category": "units/zombies",
+      "size_px": [
+        512,
+        512
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 128,
+      "frame_h": 128,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    },
+    {
+      "path": "assets/units/zombies/zombie_brute_sheet.png",
+      "name": "zombie_brute",
+      "category": "units/zombies",
+      "size_px": [
+        640,
+        640
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 160,
+      "frame_h": 160,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    },
+    {
+      "path": "assets/units/zombies/zombie_spitter_sheet.png",
+      "name": "zombie_spitter",
+      "category": "units/zombies",
+      "size_px": [
+        512,
+        512
+      ],
+      "cols": 4,
+      "rows": 4,
+      "frame_w": 128,
+      "frame_h": 128,
+      "facing": "right",
+      "animations": {
+        "row_0": "idle",
+        "row_1": "walk",
+        "row_2": "attack_or_gather",
+        "row_3": "death"
+      },
+      "transparent": true
+    }
+  ],
+  "vfx": [
+    {
+      "path": "assets/vfx/proj_ranged.png",
+      "category": "vfx",
+      "size_px": [
+        64,
+        32
+      ],
+      "transparent": true,
+      "description": "Player ranged tracer bullet facing right"
+    },
+    {
+      "path": "assets/vfx/proj_tower.png",
+      "category": "vfx",
+      "size_px": [
+        64,
+        32
+      ],
+      "transparent": true,
+      "description": "Watchtower heavy tracer shell facing right"
+    },
+    {
+      "path": "assets/vfx/proj_acid.png",
+      "category": "vfx",
+      "size_px": [
+        64,
+        32
+      ],
+      "transparent": true,
+      "description": "Zombie spitter glowing toxic acid projectile facing right"
+    },
+    {
+      "path": "assets/vfx/fx_hit_sheet.png",
+      "category": "vfx",
+      "size_px": [
+        256,
+        64
+      ],
+      "cols": 4,
+      "rows": 1,
+      "frame_w": 64,
+      "frame_h": 64,
+      "transparent": true,
+      "description": "4-frame horizontal ballistic hit spark strip"
+    },
+    {
+      "path": "assets/vfx/fx_acid_splat_sheet.png",
+      "category": "vfx",
+      "size_px": [
+        256,
+        64
+      ],
+      "cols": 4,
+      "rows": 1,
+      "frame_w": 64,
+      "frame_h": 64,
+      "transparent": true,
+      "description": "4-frame horizontal toxic acid splash strip"
+    },
+    {
+      "path": "assets/vfx/fx_explosion_sheet.png",
+      "category": "vfx",
+      "size_px": [
+        640,
+        128
+      ],
+      "cols": 5,
+      "rows": 1,
+      "frame_w": 128,
+      "frame_h": 128,
+      "transparent": true,
+      "description": "5-frame horizontal voxel explosion & smoke strip"
+    },
+    {
+      "path": "assets/vfx/fx_blood_decal.png",
+      "category": "vfx",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Subtle dark crimson & infected ground splatter decal"
+    }
+  ],
+  "ui": [
+    {
+      "path": "assets/ui/icon_wood.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "HUD Wood resource icon (64x64, reused from pack)"
+    },
+    {
+      "path": "assets/ui/icon_primary.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "HUD Primary Scrap resource icon (64x64, reused from pack)"
+    },
+    {
+      "path": "assets/ui/icon_wave.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "HUD Zombie Wave alert icon (64x64, reused from pack)"
+    },
+    {
+      "path": "assets/ui/icon_build.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "Command Build icon (64x64, reused from pack)"
+    },
+    {
+      "path": "assets/ui/icon_supply.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "HUD Supply / Population icon with blue team accent (64x64)"
+    },
+    {
+      "path": "assets/ui/icon_move.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "Command Move directional arrow icon (64x64)"
+    },
+    {
+      "path": "assets/ui/icon_attack.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "Command Attack crimson crosshair icon (64x64)"
+    },
+    {
+      "path": "assets/ui/icon_stop.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "Command Stop tactical halt emblem icon (64x64)"
+    },
+    {
+      "path": "assets/ui/icon_repair.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "Command Repair wrench & welding spark icon (64x64)"
+    },
+    {
+      "path": "assets/ui/icon_upgrade.png",
+      "category": "ui_icon",
+      "size_px": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "description": "Command Upgrade ascending golden chevrons icon (64x64)"
+    },
+    {
+      "path": "assets/ui/ui_panel_frame.png",
+      "category": "ui_frame",
+      "size_px": [
+        96,
+        96
+      ],
+      "nine_slice_margin": 12,
+      "transparent": true,
+      "description": "9-slice dark riveted steel HUD panel frame (no text)"
+    },
+    {
+      "path": "assets/ui/ui_minimap_frame.png",
+      "category": "ui_frame",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "description": "Minimap steel bezel with transparent center cutout and blue corner brackets (no text)"
+    },
+    {
+      "path": "assets/ui/ui_button_normal.png",
+      "category": "ui_frame",
+      "size_px": [
+        96,
+        48
+      ],
+      "nine_slice_margin": 10,
+      "transparent": true,
+      "description": "9-slice dark steel command button normal state (no text)"
+    },
+    {
+      "path": "assets/ui/ui_button_hover.png",
+      "category": "ui_frame",
+      "size_px": [
+        96,
+        48
+      ],
+      "nine_slice_margin": 10,
+      "transparent": true,
+      "description": "9-slice highlighted blue-steel command button hover state (no text)"
+    },
+    {
+      "path": "assets/ui/portrait_hq.png",
+      "category": "ui_portrait_building",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Build-card icon for Command HQ"
+    },
+    {
+      "path": "assets/ui/portrait_shelter.png",
+      "category": "ui_portrait_building",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Build-card icon for Supply Shelter"
+    },
+    {
+      "path": "assets/ui/portrait_barracks.png",
+      "category": "ui_portrait_building",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Build-card icon for Combat Barracks"
+    },
+    {
+      "path": "assets/ui/portrait_armory.png",
+      "category": "ui_portrait_building",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Build-card icon for Scrap Armory"
+    },
+    {
+      "path": "assets/ui/portrait_watchtower.png",
+      "category": "ui_portrait_building",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Build-card icon for Watchtower"
+    },
+    {
+      "path": "assets/ui/portrait_wall.png",
+      "category": "ui_portrait_building",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Build-card icon for Barricade Wall"
+    },
+    {
+      "path": "assets/ui/portrait_gate.png",
+      "category": "ui_portrait_building",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Build-card icon for Checkpoint Gate"
+    },
+    {
+      "path": "assets/ui/portrait_worker.png",
+      "category": "ui_portrait_unit",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Unit portrait icon for Worker"
+    },
+    {
+      "path": "assets/ui/portrait_melee.png",
+      "category": "ui_portrait_unit",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Unit portrait icon for Riot Melee Tank"
+    },
+    {
+      "path": "assets/ui/portrait_ranged.png",
+      "category": "ui_portrait_unit",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Unit portrait icon for Rifleman"
+    },
+    {
+      "path": "assets/ui/portrait_specialist.png",
+      "category": "ui_portrait_unit",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Unit portrait icon for Pyro Specialist"
+    },
+    {
+      "path": "assets/ui/portrait_hero.png",
+      "category": "ui_portrait_unit",
+      "size_px": [
+        128,
+        128
+      ],
+      "transparent": true,
+      "description": "Unit portrait icon for Commander Hero"
+    }
+  ],
+  "preserved_previous_assets": {
+    "3d_models_dir": "assets/models_3d/ (29 Godot .glb + 29 MagicaVoxel .vox + voxel_unit_animator.gd)",
+    "extra_ui_icons": [
+      "assets/ui/extras/icon_ammo.png",
+      "assets/ui/extras/icon_fuel.png",
+      "assets/ui/extras/icon_meds.png",
+      "assets/ui/extras/icon_alarm_bell.png",
+      "assets/ui/extras/icon_scout.png",
+      "assets/ui/extras/icon_defend.png"
+    ]
+  }
+}
