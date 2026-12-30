@@ -1,6 +1,8 @@
 # Godot 4 generated files & local exports
 game/.godot/
 game/build/
+assets/**/*.import
+assets/**/*.uid
 *.translation
 
 # OS & editor junk

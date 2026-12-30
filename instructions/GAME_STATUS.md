@@ -3,29 +3,31 @@
 > **Game Agent:** Update this file after every meaningful change and push to `origin main` so any new conversation can pick up immediately.
 
 ## Current Status
-- **Phase:** 0 — Design Locked & Assets Audited (Ready to Scaffold Milestone 1 in `game/`)
-- **Engine:** Godot `4.8.stable.official.6b1d9928d` (`GL Compatibility`, installed & verified in Game Chat VM; headless run + single-threaded Web export verified)
+- **Phase:** **Milestone 1 Complete & Verified** → Ready for Milestone 2 (Full Combat, Commander Abilities, Jeep Boarding & Troop Training)
+- **Engine:** Godot `4.8.stable.official.6b1d9928d` (`GL Compatibility`, occlusion culling enabled, single-threaded Web export verified — `index.pck` = `3.6 MB`)
 - **GitHub Repo:** `moshi-prog/zombie-survival-rts` (public, attached to project)
-- **Assets Synced (`259011b`):**
-  - **49 3D `.glb` voxel models** (`+ .vox` sources & `voxel_unit_animator.gd`): 5 urban buildings, **24 modular fortifications** (complete Tier 1 Wood & Tier 2 Concrete walls, hinged/sliding gates, watchtowers, spikes, barbed wire — seam-verified in `voxel_walls_sheet.png`), 3 player troops, 3 zombies, 3 vehicles, 8 props, 3 urban tiles.
-  - **74 2D PNGs** (68 original RTS pack + 6 new fortification build-card portraits + 6 extra UI icons in `assets/ui/extras/`).
-- **Pending 3D Asset Requests (logged in `ASSET_SYNC.md` Section 2):** 5 articulated 3D Commander Heroes (`cmd_vanguard`, `cmd_engineer`, `cmd_medic`, `cmd_sharpshooter`, `cmd_forger` + deployables & portraits), Tier 1 Wooden Camp buildings + HQ Tier 3 Fortress + Barracks, placeable torches/campfires, 3D Zombie Spitter & Zombie Hive, and 4 natural open-world `4.0m` terrain tiles. *(We can start Milestone 1 immediately using existing `.glb` models + clean voxel stand-ins and swap automatically as `[Asset Chat]` pushes!)*
+- **Assets Synced (`556bf9d` → all `READY`):**
+  - **72 3D `.glb` models** + **94 2D PNGs** registered in `ASSET_SYNC.md` Section 3 (0 missing, 0 unverified `UPDATED` entries remaining).
+  - Read-only linked into Godot via `game/assets -> ../assets` with `assets/**/*.import` gitignored so `assets/` stays 100% pure for `[Asset Chat]`.
 
-## Locked User Design Decisions
-- **3D Infinite Procedural Open World** (no level-by-level missions, **no classic RTS minimap**).
-- **Performance:** Chunked world streaming (`64m × 64m`), View Frustum + Occlusion Culling, `MultiMeshInstance3D` batching, off-screen animation sleep, delta-only saves.
-- **Base Progression:** Tier 1 Wood Palisade Camp → Tier 2 Reinforced Concrete/Scrap Urban Outpost → Tier 3 Command Fortress.
-- **Day / Night Cycle:** Relatively safe daytime with roaming danger → pitch-dark, much deadlier night with aggressive base-assaulting hordes and lighting hooks (torches, spotlights, flares, Molten Anvil).
-- **5 Commander Classes:** Vanguard, Field Engineer, Combat Medic, Sharpshooter, and **Forger (Dwarf-style blacksmith)**.
-- **Commander Limit Rule:** Tier 1 = 1 starting Commander → Tier 2 = 2nd Commander → Tier 3 = 3rd Commander, and **unlimited Commanders after reaching Tier 3**.
+## What's Built & Verified in `game/` (Milestone 1)
+- `game/project.godot` & `game/export_presets.cfg` — 3D `GL Compatibility` project, occlusion culling on, RTS keybindings (`WASD`/Arrows, `Q`/`E`, `Space`, `G`, `T`, `X`, `F3`), single-threaded Web release preset.
+- `game/scripts/autoload/AssetCatalog.gd` — Lazy-cached loader for all 72 `.glb` models & UI textures with `visibility_range_end` distance culling and `voxel_unit_animator.gd` attachment.
+- `game/scripts/autoload/GameState.gd` — Economy (**Wood**, **Scrap**, **Food**, **Supply**), HQ Tiers (`1→2→3`, unlimited Commanders after Tier 3), 24h Day/Night clock, and all 6 Commander definitions.
+- `game/scripts/camera/RTSCamera.gd` — Smooth angled 3D RTS camera (pan, zoom, orbit, middle-drag, ground raycasting, `is_aabb_in_frustum()` culling helper).
+- `game/scripts/world/WorldChunk.gd` & `InfiniteWorldManager.gd` — Deterministic seed-based infinite open world (`64m × 64m` chunks), `MultiMeshInstance3D` ground & grass-tuft batching, delta modification storage, ruined road corridors/forests/blight zones, and live View Frustum Culling (`~72%` of surrounding chunks culled behind camera).
+- `game/scripts/world/DayNightController.gd` — Smooth 24h warm daylight → dusk → dark atmospheric night cycle with dynamic watchtower spotlights, flickering burn barrels, streetlamps, and Commander night lantern glow (`T` preview toggle).
+- `game/scripts/world/BaseFortShowcase.gd` — Flush `8×8` low-poly Tier 1 Wooden Palisade starter fort (`±14m`), animated swinging hinged South Gate (`G`), outer wooden spikes, Command HQ, Chicken Coop Food Farm, Scrap Foundry, and parked 5-Seat Army Jeep.
+- `game/scripts/entities/UnitEntity.gd` — 7-node articulated 3D units (Commanders, Troops, Zombies) with cobalt/gold selection rings, formation movement, and `VisibleOnScreenNotifier3D` off-screen animation sleep.
+- `game/scripts/ui/HUD.gd` & `game/scripts/Main.gd` — Minimap-free Warcraft-style HUD (Wood/Scrap/Food/Supply, Day/Night alert, selection portrait & command card, toggleable `F3` culling stats), 6-Commander starting picker modal, drag-box selection, and right-click formation movement.
 
-## Planned 3D Milestones (`game/`)
-1. **Milestone 1 — Infinite 3D Open World & Culling Engine:** Scaffold Godot `4.8` 3D project (`game/`), deterministic seed-based chunk streamer (`64m×64m`), frustum culling & `MultiMeshInstance3D` ground/forest/city-ruin generation, 3D RTS camera (pan/zoom/rotate), smooth Day/Night lighting cycle (with dark nights + emissive torches/spotlights), clean minimap-free HUD.
-2. **Milestone 2 — Selection, Units & 5 Commander Classes:** Box-select & right-click commands, 3D navigation/steering, articulated `voxel_unit_animator.gd` units, starting Commander selector + all 5 Commander classes (XP/leveling + abilities) + Tier 1→2→3 (unlimited after T3) recruitment logic.
-3. **Milestone 3 — Economy, Base Progression & Drag-Built Modular Walls:** Workers harvesting Wood & Scrap, HQ Tier 1→2→3 upgrades, Shelters/Barracks/Foundry/Clinic/Watchtowers, drag-to-place auto-connecting Tier 1 Wood & Tier 2 Concrete walls, hinged wooden & sliding steel gates, spikes & barbed wire traps, delta chunk saving.
-4. **Milestone 4 — Day/Night Zombie Survival, Hives & Combat:** Roaming daytime infected, dark-night horde assaults & escalating spawns, Shamblers/Runners/Brutes/Spitters + Zombie Hives, combat VFX/projectiles, building/wall damage states (`*_damaged.glb`), win/survival progression & audio SFX.
-5. **Milestone 5 — Playable Exports & Visual Verification:** Headless automated tests + single-threaded Web (HTML5) preview build + desktop export verification.
+## Upcoming Milestones
+- **Milestone 2 — Selection, Troops, 5-Seat Army Jeep & 6 Commanders:** Control groups (`1`–`5`), active Commander abilities (Auto-Turret, Medic Orb Drones, Molten Anvil light/buff, Signal Flare, Rally/Slam), XP/leveling, HQ Tier `1→2→3` + unlimited post-T3 Commander recruitment, working **5-Seat Army Jeep** (`Seat_0`..`Seat_4`) boarding & driving, and Barracks/HQ unit training for all 8 human troop classes.
+- **Milestone 3 — Economy, Food Farms, Base Progression & Drag-Built Modular Walls:** Workers harvesting Wood & Scrap, Cattle/Chicken/Pig Farms generating Food, Shelters raising Supply, freeform building placement, drag-to-place auto-connecting **Tier 1 Wood** & **Tier 2 Concrete** walls/gates/ramparts/watchtowers/traps, and delta-chunk save/load.
+- **Milestone 4 — Day/Night Zombie Survival, Hives, Combat & Overlord Boss:** Full ranged/melee/flamethrower/grenade/medic combat, daytime roaming danger vs. deadly dark-night horde assaults (all 7 zombie types + **Zombie Overlord** boss raids), wall/building damage states (`*_damaged.glb`), worker repair, and audio SFX.
+- **Milestone 5 — Deeper Night/Torch Mechanics, Custom Navigation Feature & Final Exports:** Co-design the dark-night torch/light survival system and custom minimap-replacement navigation feature with the user, plus polished Web & Desktop builds.
 
 ## Recent Game Chat Updates
-- **2026-12-30:** Pulled commit `259011b` (20 new modular 3D wall fortifications + 6 portraits + 49-model 3D registry verified cleanly). Locked full 3D Infinite Open-World design, Day/Night cycle, base progression, and 5 Commander classes (including Dwarf-style Forger) with unlimited Commanders after HQ Tier 3. Logged next 3D asset batch in `ASSET_SYNC.md` Section 2.
+- **2026-12-30:** Completed & verified **Milestone 1** (Godot `4.8` 3D infinite open world, frustum culling, Day/Night lighting, flush `8×8` low-poly starter fort with hinged gate, minimap-free HUD, 6-Commander picker, live 3D visual renders, and `3.6 MB` Web export). Flipped all 38 wired `UPDATED` assets back to `READY` in `ASSET_SYNC.md`.
+- **2026-12-30:** Pulled commit `259011b`, locked 3D infinite open-world design & 5 Commander classes, and requested low-poly walls/units/Commanders.
 - **2026-12-30:** Initialized public GitHub repo `moshi-prog/zombie-survival-rts`, `GEMINI.md`, `ASSET_SYNC.md`, and `instructions/`.
