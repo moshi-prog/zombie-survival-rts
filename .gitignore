@@ -1,0 +1,13 @@
+# Godot 4 generated files & local exports
+game/.godot/
+game/build/
+*.translation
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.tmp
+__pycache__/
+*.pyc
