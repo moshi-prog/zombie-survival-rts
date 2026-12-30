@@ -6,8 +6,8 @@ This document mirrors our locked asset pipeline standards so both the **Asset Ag
 - **Setting / Era:** Ruined Urban City Micro-Voxel Zombie Survival (overgrown concrete/brick ruins, steel & Jersey-barrier barricades, military checkpoints with alarm bells, scrap foundries, blue-accented survivors vs. sickly/toxic zombie hordes & blighted hives).
 - **Art Style & Camera:** Pre-rendered 3D micro-voxel 3/4 top-down RTS sprites (`yaw=145°, pitch=38°` for buildings/props/hives; `yaw=18°, pitch=25°` right-facing for units) with unified screen-space **top-left warm golden-hour sunlight** and soft bottom-right contact shadows.
 - **Base Tile Size:** **`128 × 128 px`** per `1×1` tile (`2×2 = 256×256`, `3×3 = 384×384`, `watchtower = 256×288`, `2×1` gates `= 256×192`).
-- **Two Main Resources + Supply:** **Wood** (`wood` — salvaged timber/trees) and **Scrap** (`primary` — urban scrap metal/wrecked cars), plus **Supply** (Shelters raise population cap).
-- **Team Accents:** Player units & buildings use **cobalt-blue** accents (`#2a75d6` / `#549cf0`); zombies & hives use sickly pale green (`#7e9670`), dark fleshy tendrils (`#52262e`), and glowing toxic neon-green acid (`#7dff33`).
+- **Resources + Food + Supply:** **Wood** (`wood` — salvaged timber/trees), **Scrap** (`primary` — urban scrap metal/wrecked cars), **Food** (`food` — produced by the 3 livestock farms: Cattle Ranch, Chicken Coop, Pig Pen), plus **Supply** (Shelters raise population cap).
+- **Team Accents:** Player units & buildings use **cobalt-blue** accents (`#2a75d6` / `#549cf0`); standard zombies & hives use sickly pale green (`#7e9670`), dark fleshy tendrils (`#52262e`), and glowing toxic neon-green acid (`#7dff33`), while the 3 elite mutant zombie variants and Zombie Overlord Commander use an **ashen gray & pale off-white/bone** palette with crimson accents.
 - **Specialist Unit Archetype:** **Pyro Heavy / Flamethrower** (`assets/units/player/specialist_sheet.png`).
 
 ## Directory Structure (`assets/`)
@@ -23,8 +23,8 @@ assets/
 │   ├── player/             # 5 uniform 4x4 spritesheets (worker, melee, ranged, specialist, hero)
 │   └── zombies/            # 4 uniform 4x4 spritesheets (walker, runner, brute, spitter)
 ├── vfx/                    # 7 transparent projectiles, horizontal FX strips, and blood decal
-├── ui/                     # 38 transparent HUD icons, 128x128 portraits (incl. 6 gold Commander cards), 9-slice frames (+ extras/)
-└── models_3d/              # 59 Godot 4.8 .glb models (approved voxel buildings + stylized flat-shaded low-poly walls, traps, troops, zombies & 6 Commander variants)
+├── ui/                     # 52 transparent HUD icons (incl. icon_food), 128x128 portraits, 9-slice frames (+ extras/)
+└── models_3d/              # 72 Godot 4.8 .glb models (8 voxel buildings incl. 3 livestock farms + stylized flat-shaded low-poly walls, traps, Army Jeep, 22 articulated characters)
 ```
 
 ## Technical Rules for Godot 4.8
@@ -39,11 +39,12 @@ assets/
      - **Row 2:** Attack — or Gather/Build for Worker (4 frames)
      - **Row 3:** Death (4 frames)
 5. **3D Open-World & Modular Wall Grid (`assets/models_3d/`):**
-   - **Hybrid Style:** Keep existing 5 approved **buildings** in micro-voxel style. All **walls, watchtowers, spikes/traps, deployables, and ALL 13 articulated characters (troops, zombies, 6 Commander variants)** use **stylized flat-shaded low-poly 3D** (beveled planks, tapered octagonal logs with conical tips, chamfered sloped concrete barriers, sharp conical X-spikes, faceted armor/weapons, vertex-colored PBR + `KHR_materials_emissive_strength`).
+   - **Hybrid Style:** Keep all 5 approved base **buildings** and the 3 new **Livestock Farm buildings** (`farm_cattle_ranch`, `farm_chicken_coop`, `farm_pig_pen`) in micro-voxel style. All **walls, watchtowers, spikes/traps, deployables, the 5-seat Army Jeep, and ALL 22 articulated characters (8 human troops, 6 Commander variants, 7 zombies, Zombie Overlord Commander)** use **stylized flat-shaded low-poly 3D** (beveled planks, tapered octagonal logs with conical tips, chamfered sloped concrete barriers, sharp conical X-spikes, faceted armor/weapons, vertex-colored PBR + `KHR_materials_emissive_strength`).
    - **Origin & Grid:** Centered at `(0, 0, 0)` on **`4.0 × 4.0m`** tile (`X, Z ∈ [-2.0, +2.0]`, `8.0m` gates `X ∈ [-4.0, +4.0]`), resting flush on **`Y = 0.0`**.
    - **Connectors:** Straight runs `-X`↔`+X` (exterior `-Z`, inner walkway `+Z`); Corner connects `+X` & `+Z` (NW=`0°`, NE=`-90°`, SE=`180°`, SW=`+90°`); T-Junction connects `-X, +X, +Z`; Cross connects `±X, ±Z`; Endcap connects `-X` and caps `+X`.
    - **Hinged Wood Gate Doors:** Mount `wall_wood_gate_door_left.glb` at `(-1.4, 0, -0.4)` (`rot.y: 0°→-95°`) and `wall_wood_gate_door_right.glb` at `(+1.4, 0, -0.4)` (`rot.y: 0°→+95°`) under `wall_wood_gate_frame.glb`.
-   - **Articulated Character Hierarchy:** All 13 characters (`char_*`, `zombie_*`, `cmd_*`) face **`-Z`** forward, grounded at `Y = 0.0`, using exact 7-node hierarchy (`Root` → `Torso` → `Head`/`ArmLeft`/`ArmRight`, plus `LegLeft`/`LegRight`) compatible with `voxel_unit_animator.gd`.
+   - **Articulated Character Hierarchy:** All 22 characters (`char_*`, `zombie_*`, `cmd_*`) face **`-Z`** forward, grounded at `Y = 0.0`, using exact 7-node hierarchy (`Root` → `Torso` → `Head`/`ArmLeft`/`ArmRight`, plus `LegLeft`/`LegRight`) compatible with `voxel_unit_animator.gd`.
+   - **Army Jeep Seat Markers:** `vehicle_army_jeep.glb` exports 5 empty `Node3D` seat transforms (`Seat_0`..`Seat_4`) directly under root for seating up to 5 human units.
    - **Tier 2 Corner Note:** Use `barricade_wall_corner_snap.glb` for exact flush auto-tiling with `barricade_wall_straight.glb` (legacy `barricade_wall_corner.glb` is preserved untouched).
 6. **Naming Convention & Stability:**
    - All registered 2D & 3D assets use lowercase **`snake_case`** matching `ASSET_SYNC.md`.

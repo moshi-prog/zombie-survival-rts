@@ -17,9 +17,10 @@
   - **Urban Environment:** Weathered concrete (`#888b88`, `#646867`), city brick (`#8e4a3d`), asphalt (`#3e4146`), rusted steel (`#8c4a2b`, `#667078`), creeping ivy/grass (`#3d6332`, `#58733c`), military sandbags (`#a89977`).
   - **Player Team Accents:** **Cobalt Blue** (`#2a75d6`, highlight `#549cf0`, dark `#1c4e94`) on unit helmets/vests/shields/capes and building banners/flags/awnings.
   - **Zombie / Blight Accents:** Sickly pale green skin (`#7e9670`, `#687d60`), dark fleshy hive tendrils (`#52262e`), pulsing toxic neon-green acid/cysts (`#7dff33`, `#b8fa57`), crimson blood (`#7d1e1b`).
-- **Resource Names (2 main resources + supply):**
+- **Resource Names (main resources + food + supply):**
   - **Wood (`wood`):** Salvaged timber & overgrown city trees (`assets/ui/icon_wood.png`, `assets/resources/resource_wood_*.png`)
   - **Scrap (`primary`):** Urban scrap metal salvaged from rusted cars & wreckage (`assets/ui/icon_primary.png`, `assets/resources/resource_primary_*.png`)
+  - **Food (`food`):** Livestock food produced by human farms (`assets/ui/icon_food.png`, `assets/models_3d/models/buildings/farm_cattle_ranch.glb`, `farm_chicken_coop.glb`, `farm_pig_pen.glb`)
   - **Supply:** Survivor population cap raised by Supply Shelters (`assets/ui/icon_supply.png`, `assets/buildings/shelter.png`)
 - **Specialist Unit Role:** **Pyro Heavy / Flamethrower** (`assets/units/player/specialist_sheet.png`)
 - **Spritesheet Convention:** Uniform `4×4` grid per unit (`cols=4, rows=4`, equal cell sizes, feet aligned to bottom-center of every cell):
@@ -30,14 +31,15 @@
   - Standard units: `512×512` (`128×128` cells); Hero (`~1.2×`) & Brute (`~1.4×`): `640×640` (`160×160` cells).
   - Facing **RIGHT** by default (Godot flips horizontally via `flip_h = true` for left), transparent `RGBA` PNG, **zero baked text** in any sprite or UI image.
 - **3D Open-World RTS Standards (`assets/models_3d/`):**
-  - **Hybrid Art Direction:** Existing approved **3D Buildings** (`hq_fire_station.glb`, `shelter_apartment.glb`, `scrap_foundry.glb`, `med_clinic_tent.glb`, `rooftop_greenhouse.glb`) remain untouched in micro-voxel style. **Walls/Fortifications, Watchtowers, Spikes/Traps, Deployables, and ALL 13 Characters/Units (existing 6 + 6 Commander variants + Zombie Spitter)** use **stylized flat-shaded low-poly 3D** (BrainchildPL RTS reference: crisp flat-shaded polygonal facets, tapered 6–8 sided logs with sharpened conical tips, beveled planks, chamfered sloped concrete Jersey barriers, sharp pointed wooden X-spikes, helical metallic barbed wire, beveled armor/weapons, warm matte roughness `0.86`, metal `0.65`, and `KHR_materials_emissive_strength`).
+  - **Hybrid Art Direction:** Existing approved **3D Buildings** (`hq_fire_station.glb`, `shelter_apartment.glb`, `scrap_foundry.glb`, `med_clinic_tent.glb`, `rooftop_greenhouse.glb`) and the **3 new Livestock Farm Buildings** (`farm_cattle_ranch.glb`, `farm_chicken_coop.glb`, `farm_pig_pen.glb`) use the approved **micro-voxel building style**. **Walls/Fortifications, Watchtowers, Spikes/Traps, Deployables, the 5-Seat Army Jeep, and ALL 22 Characters/Units (8 human troops + 6 human Commander variants + 7 zombies incl. 3 gray/off-white variants + Zombie Overlord Commander)** use **stylized flat-shaded low-poly 3D** (BrainchildPL RTS reference: crisp flat-shaded polygonal facets, tapered 6–8 sided logs with sharpened conical tips, beveled planks, chamfered sloped concrete Jersey barriers, sharp pointed wooden X-spikes, helical metallic barbed wire, beveled armor/weapons, warm matte roughness `0.86`, metal `0.65`, and `KHR_materials_emissive_strength`).
   - **Scale, Origin & Grid:** Every fortification/prop rests flush on **`Y = 0.0`**, centered at `(X=0, Z=0)` inside its **`4.0 × 4.0m`** snap tile (`X, Z ∈ [-2.0, +2.0]`, or **`8.0 × 4.0m`** for `2×1` gates `X ∈ [-4.0, +4.0]`).
   - **Auto-Tiling Wall Axis & Rotation Convention (Right-Handed Y-Up Godot):**
     - Straight walls connect **`-X` ↔ `+X`** with exterior facing **`-Z`** (`Z ∈ [-0.85, 0.0]`) and inner defender walkway on **`+Z`** (`Z ∈ [0.0, +1.0]`, deck `Y = 1.24–1.34m`).
     - Perimeter orientation: **North = `0°`**, **East = `-90°`**, **South = `180°`**, **West = `+90°`**.
     - Connectors: **Corner** connects `+X` & `+Z` (NW=`0°`, NE=`-90°`, SE=`180°`, SW=`+90°`); **T-Junction** connects `-X, +X, +Z`; **Cross** connects `±X, ±Z`; **Endcap** connects `-X` and caps toward `+X` (mirror `scale.x = -1` if capping a `-X` terminal edge).
-  - **Articulated 7-Node Character Convention (`voxel_unit_animator.gd`):** All 13 character `.glb` models face **`-Z` (forward)**, grounded at `Y = 0.0`, with exact 7-node hierarchy: `Root` → `Torso` → (`Head`, `ArmLeft`, `ArmRight`), plus `LegLeft`, `LegRight`.
-  - **Verification & Catalog Sheets:** `assets/reference/lowpoly_walls_sheet.png` (5×5 snapped low-poly Tier 1 Wood & Tier 2 Concrete forts + 24 individual cards), `assets/reference/lowpoly_units_commanders_sheet.png` (all 6 Commander variants + Medic Drone + 7 troops/zombies + true scale lineup + 6 gold-rimmed UI portraits), and `assets/reference/master_catalog_buildings_world.png` (all 5 buildings, 3 vehicles, 3 deployables, 2 legacy forts, 8 urban props & 3 GridMap tiles).
+  - **Articulated 7-Node Character Convention (`voxel_unit_animator.gd`):** All 22 character `.glb` models face **`-Z` (forward)**, grounded at `Y = 0.0`, with exact 7-node hierarchy: `Root` → `Torso` → (`Head`, `ArmLeft`, `ArmRight`), plus `LegLeft`, `LegRight`.
+  - **Vehicle Seat Marker Convention:** `vehicle_army_jeep.glb` includes 5 empty glTF transform nodes (`Seat_0`..`Seat_4`, imported as `Node3D` children of `vehicle_army_jeep` in Godot) for attaching up to 5 seated human units.
+  - **Verification & Catalog Sheets:** `assets/reference/lowpoly_walls_sheet.png` (5×5 snapped low-poly Tier 1 Wood & Tier 2 Concrete forts + 24 individual cards), `assets/reference/lowpoly_units_commanders_sheet.png` (6 Commander variants + Medic Drone + 7 base troops/zombies + scale lineup + 6 gold-rimmed UI portraits), `assets/reference/master_catalog_buildings_world.png` (5 base buildings, 3 legacy vehicles, 3 deployables, 2 legacy forts, 8 urban props & 3 GridMap tiles), and `assets/reference/new_units_zombies_farms_sheet.png` (5 new human troops, 5-seat Army Jeep empty & loaded, 3 gray/off-white zombies, Zombie Overlord Commander, 3 livestock farms, scale lineup & 14 new UI icons/portraits).
 - **Naming Convention:** All registered 2D & 3D assets use lowercase `snake_case` paths. Never rename/move/resize registered paths without marking `UPDATED` in Section 3 and logging `old -> new` in Section 4.
 
 ---
@@ -50,6 +52,8 @@
 - [x] `[Game Chat]` **Stylized Faceted Low-Poly Upgrade for Walls, Spikes & Existing Units (Keep Buildings Untouched!)**:
   - **Art Direction:** Upgrade **walls, fortifications, spikes/traps, and ALL characters/units** from blocky voxel cubes to **clean stylized flat-shaded low-poly 3D** (BrainchildPL low-poly RTS style). **All 5 existing buildings kept untouched.** *(Fulfilled by `[Asset Chat]` on 2026-12-30 — all 22 fortifications/traps & 6 existing characters restyled in-place and marked `UPDATED` in Section 3; verified in `lowpoly_walls_sheet.png` and `lowpoly_units_commanders_sheet.png`.)*
 - [x] `[Game Chat]` **5 Articulated Low-Poly 3D Commander Heroes** (same clean stylized flat-shaded low-poly style, 7-node hierarchy for `voxel_unit_animator.gd`, cobalt-blue & gold commander accents) + deployables (`deploy_auto_turret.glb`, `deploy_molten_anvil.glb`) & 5 gold-rimmed `128×128` UI portraits (`portrait_cmd_*.png`). *(Fulfilled by `[Asset Chat]` on 2026-12-30 — all 5 Commanders including Dwarf-proportioned Forger, 2 deployables, and 5 portraits marked `READY` in Section 3.)*
+- [x] `[User / Asset Chat]` **Expansion Pack — 5 Human Troops, 5-Seat Army Jeep, 3 Gray/Off-White Zombie Variants, Zombie Overlord Commander & 3 Livestock Food Farms**:
+  - 5 Human Troops (`char_melee_machete.glb`, `char_field_medic.glb`, `char_grenadier.glb`, `char_sniper.glb`, `char_flamethrower.glb`), 5-seat `vehicle_army_jeep.glb` (`Seat_0`..`Seat_4`), 3 gray & off-white zombies (`zombie_stitched_hulk.glb`, `zombie_bone_brute.glb`, `zombie_claw_mutant.glb`), `cmd_zombie_overlord.glb`, 3 micro-voxel livestock farms (`farm_cattle_ranch.glb`, `farm_chicken_coop.glb`, `farm_pig_pen.glb` + `.vox`), `assets/ui/icon_food.png`, and 13 `128×128` UI portraits. *(Fulfilled by `[Asset Chat]` on 2026-12-30; verified in `assets/reference/new_units_zombies_farms_sheet.png`.)*
 - [ ] `[Game Chat]` **Missing 3D Progression Buildings, Torches, Enemies & Open-World Terrain Tiles** (buildings keep approved voxel style; enemies/torches match clean low-poly style; `Y=0.0` grounded; tiles `4.0 × 0.4 × 4.0m`):
   - Buildings: `hq_wood_hall.glb` (Tier 1 wood HQ), `hq_fortress_tier3.glb` (Tier 3 armored command fortress), `shelter_wood_cabin.glb` (Tier 1 wooden cabin), `barracks_camp.glb` (troop training barracks)
   - Night Lighting Props: `prop_campfire.glb` & `prop_torch_post.glb` (emissive warm flame facets for dark nights)
@@ -61,9 +65,9 @@
 
 ## Section 3: Ready Asset Registry
 
-*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 59 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 13 articulated characters.)*
+*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 72 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 22 articulated characters.)*
 
-### 2D Sprites, Terrain, VFX & UI (80 Assets)
+### 2D Sprites, Terrain, VFX & UI (94 Assets)
 
 | Status | Category | Path | Dimensions (px) | Grid / Footprint | Notes |
 |---|---|---|---|---|---|
@@ -111,6 +115,7 @@
 | `READY` | VFX | `assets/vfx/fx_blood_decal.png` | `128×128` | Static | Transparent RGBA; subtle dark crimson/infected ground splatter decal |
 | `READY` | UI (Status Icon) | `assets/ui/icon_wood.png` | `64×64` | Static | Transparent RGBA; Wood resource icon (no text) |
 | `READY` | UI (Status Icon) | `assets/ui/icon_primary.png` | `64×64` | Static | Transparent RGBA; Scrap resource icon (no text) |
+| `READY` | UI (Status Icon) | `assets/ui/icon_food.png` | `64×64` | Static | Transparent RGBA; Food resource icon (roasted meat & golden wheat, no text) |
 | `READY` | UI (Status Icon) | `assets/ui/icon_supply.png` | `64×64` | Static | Transparent RGBA; Supply / population icon (blue accent, no text) |
 | `READY` | UI (Status Icon) | `assets/ui/icon_wave.png` | `64×64` | Static | Transparent RGBA; Zombie wave alert icon (no text) |
 | `READY` | UI (Command Icon) | `assets/ui/icon_move.png` | `64×64` | Static | Transparent RGBA; Move command arrow icon (no text) |
@@ -132,11 +137,24 @@
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_wall_concrete.png` | `128×128` | Static | Transparent RGBA; Tier 2 Reinforced Concrete Barricade/Rampart portrait (no text) |
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_spikes.png` | `128×128` | Static | Transparent RGBA; Wooden Anti-Zombie Spike Trap build-card portrait (no text) |
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_barbed_wire.png` | `128×128` | Static | Transparent RGBA; Barbed Wire Slowdown Trap build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_farm_cattle.png` | `128×128` | Static | Transparent RGBA; Cattle Ranch (Cows) food farm build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_farm_chicken.png` | `128×128` | Static | Transparent RGBA; Chicken Coop (Chickens) food farm build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_farm_pig.png` | `128×128` | Static | Transparent RGBA; Pig Pen (Pigs) food farm build-card portrait (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_worker.png` | `128×128` | Static | Transparent RGBA; Worker portrait card (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_melee.png` | `128×128` | Static | Transparent RGBA; Riot Melee Tank portrait card (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_ranged.png` | `128×128` | Static | Transparent RGBA; Rifleman portrait card (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_specialist.png` | `128×128` | Static | Transparent RGBA; Pyro Specialist portrait card (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_hero.png` | `128×128` | Static | Transparent RGBA; Commander Hero gold-rimmed portrait card (no text) |
+| `READY` | UI (Unit Portrait) | `assets/ui/portrait_char_melee_machete.png` | `128×128` | Static | Transparent RGBA; Machete-Bat Melee troop portrait card (no text) |
+| `READY` | UI (Unit Portrait) | `assets/ui/portrait_char_field_medic.png` | `128×128` | Static | Transparent RGBA; Field Medic troop portrait card (no text) |
+| `READY` | UI (Unit Portrait) | `assets/ui/portrait_char_grenadier.png` | `128×128` | Static | Transparent RGBA; Grenadier troop portrait card (no text) |
+| `READY` | UI (Unit Portrait) | `assets/ui/portrait_char_sniper.png` | `128×128` | Static | Transparent RGBA; Ghillie Sniper troop portrait card (no text) |
+| `READY` | UI (Unit Portrait) | `assets/ui/portrait_char_flamethrower.png` | `128×128` | Static | Transparent RGBA; Flamethrower Pyro troop portrait card (no text) |
+| `READY` | UI (Vehicle Portrait) | `assets/ui/portrait_vehicle_army_jeep.png` | `128×128` | Static | Transparent RGBA; 5-Seat Army Jeep transport portrait card (no text) |
+| `READY` | UI (Zombie Portrait) | `assets/ui/portrait_zombie_stitched_hulk.png` | `128×128` | Static | Transparent RGBA; Gray/Off-White Stitched Hulk zombie portrait card (no text) |
+| `READY` | UI (Zombie Portrait) | `assets/ui/portrait_zombie_bone_brute.png` | `128×128` | Static | Transparent RGBA; Gray/Off-White Bone Brute zombie portrait card (no text) |
+| `READY` | UI (Zombie Portrait) | `assets/ui/portrait_zombie_claw_mutant.png` | `128×128` | Static | Transparent RGBA; Gray/Off-White Claw Mutant zombie portrait card (no text) |
+| `READY` | UI (Boss Portrait) | `assets/ui/portrait_cmd_zombie_overlord.png` | `128×128` | Static | Transparent RGBA; Gold/crimson-rimmed Zombie Overlord Commander portrait card (no text) |
 | `UPDATED` | UI (Commander Portrait) | `assets/ui/portrait_cmd_vanguard.png` | `128×128` | Static | Transparent RGBA; Bare-headed Power-Armor Vanguard (Power Sword, Iron Halo, Storm Shield, no text) |
 | `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_vanguard_chainsword.png` | `128×128` | Static | Transparent RGBA; Bare-headed Power-Armor Vanguard (Chainsword variant, Iron Halo, Storm Shield, no text) |
 | `UPDATED` | UI (Commander Portrait) | `assets/ui/portrait_cmd_engineer.png` | `128×128` | Static | Transparent RGBA; Crimson-robed Tech-Priest Field Engineer (Cog-Axe Staff & Servo-Skull, no text) |
@@ -150,9 +168,9 @@
 
 ---
 
-### 3D Models Registry (`.glb`) — 59 Models
+### 3D Models Registry (`.glb`) — 72 Models
 
-*(All models sit flush on `Y = 0.0` with vertex-colored PBR + `KHR_materials_emissive_strength`. Existing 5 buildings are untouched micro-voxel; all 22 fortifications/traps, 3 deployables, 6 restyled characters, 6 Commander variants, and Zombie Spitter are **stylized flat-shaded low-poly 3D**.)*
+*(All models sit flush on `Y = 0.0` with vertex-colored PBR + `KHR_materials_emissive_strength`. Existing 5 base buildings and 3 new livestock farms use the approved micro-voxel building style; all 22 fortifications/traps, 3 deployables, the 5-seat Army Jeep, and all 22 articulated characters use **stylized flat-shaded low-poly 3D**.)*
 
 | Status | Category | Path | Bounds `W×H×D` (m) | Snap Grid | Notes |
 |---|---|---|---|---|---|
@@ -161,6 +179,9 @@
 | `READY` | Building *(Untouched)* | `assets/models_3d/models/buildings/rooftop_greenhouse.glb` | `5.0 × 3.0 × 4.0` | `free` | Approved voxel survivor greenhouse; `min=[-2.5,0,-2.0]` |
 | `READY` | Building *(Untouched)* | `assets/models_3d/models/buildings/scrap_foundry.glb` | `6.4 × 4.0 × 4.4` | `free` | Approved voxel Scrap Armory / Foundry; `min=[-3.2,0,-2.2]` |
 | `READY` | Building *(Untouched)* | `assets/models_3d/models/buildings/shelter_apartment.glb` | `4.8 × 7.6 × 4.4` | `free` | Approved voxel Supply Shelter apartment; `min=[-2.4,0,-2.2]` |
+| `READY` | Building (Food Farm) | `assets/models_3d/models/buildings/farm_cattle_ranch.glb` | `5.2 × 3.2 × 4.4` | `free` | Micro-voxel Cattle Ranch (+ `.vox`): red timber barn, cobalt awning, hay bales, water trough, fenced corral & **3 spotted cows** |
+| `READY` | Building (Food Farm) | `assets/models_3d/models/buildings/farm_chicken_coop.glb` | `5.2 × 3.2 × 4.4` | `free` | Micro-voxel Chicken Coop (+ `.vox`): stilted wooden coop, ramp, nesting eggs, feed trough, fenced run & **7 chickens/rooster** |
+| `READY` | Building (Food Farm) | `assets/models_3d/models/buildings/farm_pig_pen.glb` | `5.2 × 2.0 × 4.4` | `free` | Micro-voxel Pig Pen (+ `.vox`): corrugated-roof lean-to sty, mud wallow, feed trough, hay bales, fenced pen & **4 pink pigs** |
 | `UPDATED` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_straight.glb` | `4.0 × 2.61 × 1.98` | `4.0m` (`1×1`) | Low-poly tapered octagonal sharpened logs, beveled walkway `+Z`, torch; `min=[-2,0,-1]` |
 | `UPDATED` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_corner.glb` | `3.02 × 2.80 × 3.02` | `4.0m` (`1×1`) | Low-poly 90° L-corner (`+X & +Z`), octagonal bastion post; NW=`0°`, NE=`-90°`, SE=`180°`, SW=`+90°` |
 | `UPDATED` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_t_junction.glb` | `4.0 × 2.82 × 3.0` | `4.0m` (`1×1`) | Low-poly T-junction (`-X, +X, +Z`), octagonal nexus post & torch |
@@ -191,16 +212,26 @@
 | `UPDATED` | Character (Player) | `assets/models_3d/models/characters/char_scavenger_worker.glb` | `0.91 × 2.04 × 1.26` | `free` | Low-poly 7-node articulated worker (blue hard-hat, headlamp, timber pack, salvage pickaxe) |
 | `UPDATED` | Character (Player) | `assets/models_3d/models/characters/char_survivor_scout.glb` | `0.98 × 2.01 × 1.65` | `free` | Low-poly 7-node articulated scout (tactical goggles, blue scarf/cap, recon pack, carbine) |
 | `UPDATED` | Character (Player) | `assets/models_3d/models/characters/char_wall_guard.glb` | `1.08 × 2.09 × 1.75` | `free` | Low-poly 7-node articulated wall guard (blue chestplate, tactical helmet/visor, assault rifle) |
+| `READY` | Character (Player) | `assets/models_3d/models/characters/char_melee_machete.glb` | `1.11 × 2.03 × 1.39` | `free` | Low-poly 7-node melee brawler (cobalt vest, headband, black bat w/ taped grip & 3-bolt steel machete blade) |
+| `READY` | Character (Player) | `assets/models_3d/models/characters/char_field_medic.glb` | `0.99 × 2.05 × 1.24` | `free` | Low-poly 7-node field medic troop (white/cobalt kit, red cross helmet & armband, medkit case & sidearm pistol) |
+| `READY` | Character (Player) | `assets/models_3d/models/characters/char_grenadier.glb` | `1.18 × 2.12 × 1.70` | `free` | Low-poly 7-node grenadier (cobalt blast vest, 40mm grenade bandolier, visor helmet, 6-chamber rotary drum launcher) |
+| `READY` | Character (Player) | `assets/models_3d/models/characters/char_sniper.glb` | `0.95 × 2.08 × 2.23` | `free` | Low-poly 7-node sniper (olive ghillie cloak/hood, cyan targeting monocle, extra-long scoped sniper rifle & bipod) |
+| `READY` | Character (Player) | `assets/models_3d/models/characters/char_flamethrower.glb` | `1.15 × 2.10 × 2.16` | `free` | Low-poly 7-node pyro trooper (gas mask, twin red/orange fuel tanks on back, flamer lance w/ glowing pilot flame) |
 | `UPDATED` | Character (Zombie) | `assets/models_3d/models/characters/zombie_shambler.glb` | `0.78 × 1.84 × 0.88` | `free` | Low-poly 7-node articulated shambler (tattered coat, gaunt faceted skull, glowing acid eyes) |
 | `UPDATED` | Character (Zombie) | `assets/models_3d/models/characters/zombie_runner.glb` | `0.73 × 1.56 × 1.06` | `free` | Low-poly 7-node articulated crouched red-hoodie sprinter (blazing red eyes, forward lunge) |
 | `UPDATED` | Character (Zombie) | `assets/models_3d/models/characters/zombie_riot_brute.glb` | `1.71 × 2.46 × 0.94` | `free` | Low-poly 7-node articulated mutated SWAT tank brute (glowing spine pustules, huge fists) |
 | `READY` | Character (Zombie) | `assets/models_3d/models/characters/zombie_spitter.glb` | `0.74 × 1.85 × 1.05` | `free` | Low-poly 7-node articulated hunched acid spitter with bulbous glowing toxic green acid sacs |
+| `READY` | Character (Zombie Gray/Off-White) | `assets/models_3d/models/characters/zombie_stitched_hulk.glb` | `1.52 × 2.48 × 0.92` | `free` | Low-poly 7-node gray/off-white Frankenstein stitched brute (flat-top head, neck bolts, stitched chest, spiked iron gauntlets) |
+| `READY` | Character (Zombie Gray/Off-White) | `assets/models_3d/models/characters/zombie_bone_brute.glb` | `1.86 × 2.60 × 0.92` | `free` | Low-poly 7-node pale off-white/gray Hulk brute (cracked stone spiked pauldron, chest strap, iron wrist cuffs, bare feet) |
+| `READY` | Character (Zombie Gray/Off-White) | `assets/models_3d/models/characters/zombie_claw_mutant.glb` | `1.50 × 2.45 × 1.49` | `free` | Low-poly 7-node gray/off-white Tyrant mutant (exposed crimson heart & ribs, long hair, giant 4-talon off-white bone claw arm) |
+| `READY` | Commander (Zombie Boss) | `assets/models_3d/models/characters/cmd_zombie_overlord.glb` | `2.00 × 2.92 × 2.26` | `free` | Low-poly 7-node towering (`2.92m`) gray/off-white Zombie Overlord Commander (5-tine bone crown, rib cuirass, tattered cape, bone-iron cleaver halberd) |
 | `UPDATED` | Commander Hero (1A) | `assets/models_3d/models/characters/cmd_vanguard.glb` | `1.77 × 2.61 × 2.30` | `free` | Redesigned 7-node bare-headed (NO helmet) Power-Armor Vanguard (bionic red eye, spiked Iron Halo, Storm Shield & Power Sword) |
 | `READY` | Commander Hero (1B) | `assets/models_3d/models/characters/cmd_vanguard_chainsword.glb` | `1.77 × 2.61 × 2.17` | `free` | New 7-node bare-headed Power-Armor Vanguard wielding ornate Gold/Gunmetal/Crimson-Hilt toothed Chainsword + Storm Shield & Iron Halo |
 | `UPDATED` | Commander Hero (2) | `assets/models_3d/models/characters/cmd_engineer.glb` | `1.44 × 2.80 × 1.60` | `free` | Redesigned 7-node Crimson-Robed Tech-Priest Engineer (hooded cyber skull-mask, green coolant vials, Omnissian Cog-Axe Staff & hovering Servo-Skull) |
 | `UPDATED` | Commander Hero (3) | `assets/models_3d/models/characters/cmd_medic.glb` | `2.28 × 2.21 × 1.32` | `free` | Redesigned 7-node White/Charcoal Exo-Armor Medic (white fur mantle, glowing neon-green V-visor & chest cross, flanked by 2 hovering Orb Drones) |
 | `UPDATED` | Commander Hero (4) | `assets/models_3d/models/characters/cmd_sharpshooter.glb` | `1.28 × 2.28 × 1.56` | `free` | Redesigned 7-node Peaked-Cap Naval/Commissar Officer Sharpshooter (red monocle, crimson-lined dark/gold coat, gold greaves, DUAL PISTOLS — no rifle) |
 | `UPDATED` | Commander Hero (5) | `assets/models_3d/models/characters/cmd_forger.glb` | `1.70 × 2.44 × 2.08` | `free` | Tall heroic (`2.44m`, scaled up from `2.02m`!) 7-node Forger Commander (braided beard, horned helm, furnace pack, buckler & blazing molten Forge-Hammer) |
+| `READY` | Vehicle (5-Seat Transport) | `assets/models_3d/models/vehicles/vehicle_army_jeep.glb` | `2.64 × 2.72 × 4.54` | `free` | Low-poly open-top olive/cobalt 4×4 Army Jeep with 5 empty `Node3D` seat markers: `Seat_0` `(-0.46,0.88,-0.26)`, `Seat_1` `(0.46,0.88,-0.26)`, `Seat_2` `(-0.58,0.90,0.86)`, `Seat_3` `(0.0,0.96,1.02)`, `Seat_4` `(0.58,0.90,0.86)` |
 | `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_armored_pickup.glb` | `2.4 × 2.0 × 4.6` | `free` | Armored survivor pickup truck |
 | `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_police_cruiser.glb` | `2.4 × 1.8 × 4.6` | `free` | Abandoned city police cruiser |
 | `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_wrecked_sedan.glb` | `2.4 × 1.6 × 4.0` | `free` | Rusted wrecked sedan (scrap salvage / cover) |
@@ -216,12 +247,17 @@
 | `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_sidewalk_curb.glb` | `4.0 × 0.4 × 4.0` | `4.0m` (`1×1`) | Seamless modular sidewalk & curb tile |
 | `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_overgrown_lot.glb` | `4.0 × 0.6 × 4.0` | `4.0m` (`1×1`) | Seamless modular overgrown lot tile |
 
-*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & master catalog sheets in `assets/reference/` including `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, and `master_catalog_buildings_world.png`, 6 bonus text-free UI icons in `assets/ui/extras/`, and earlier `.vox` sources in `assets/models_3d/vox/`.)*
+*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & master catalog sheets in `assets/reference/` including `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, `master_catalog_buildings_world.png`, and `new_units_zombies_farms_sheet.png`, 6 bonus text-free UI icons in `assets/ui/extras/`, and `.vox` sources in `assets/models_3d/vox/`.)*
 
 ---
 
 ## Section 4: Recent Changes
 
+- **2026-12-30 `[Asset Chat]`:** Added **13 new 3D `.glb` models** + **14 new UI PNGs** (all verified binary-clean, `Y=0.0` grounded, exact 7-node rig on all 22 characters, zero existing buildings touched; contact sheet `assets/reference/new_units_zombies_farms_sheet.png`):
+  - **5 Human Troops (`READY`, low-poly):** `char_melee_machete.glb` (black baseball bat w/ taped grip & 3-bolt steel machete blade), `char_field_medic.glb`, `char_grenadier.glb` (rotary drum launcher + bandolier), `char_sniper.glb` (ghillie cloak + long scoped rifle), `char_flamethrower.glb` (gas mask, twin fuel tanks, pilot flame).
+  - **5-Seat Army Jeep (`READY`, low-poly):** `assets/models_3d/models/vehicles/vehicle_army_jeep.glb` (`2.64×2.72×4.54m`, open-top olive/cobalt 4×4 with **5 empty glTF `Node3D` seat markers `Seat_0`..`Seat_4`** directly under root for attaching up to 5 seated human troops).
+  - **3 Gray & Off-White Zombie Variants + Zombie Overlord Commander (`READY`, low-poly):** `zombie_stitched_hulk.glb` (Frankenstein stitched brute, neck bolts, spiked iron gauntlets), `zombie_bone_brute.glb` (pale Hulk brute, stone spiked pauldron, wrist cuffs), `zombie_claw_mutant.glb` (Tyrant mutant, exposed red heart, giant 4-talon off-white bone claw arm), and `cmd_zombie_overlord.glb` (`2.92m` towering gray/off-white bone-crowned Undead Commander with cleaver halberd).
+  - **3 Micro-Voxel Livestock Food Farms (`READY`, `.glb` + `.vox`):** `farm_cattle_ranch.glb` (3 cows), `farm_chicken_coop.glb` (7 chickens/rooster), `farm_pig_pen.glb` (4 pigs) + `assets/ui/icon_food.png` (`64×64` RGBA, no text) and 13 `128×128` RGBA UI portraits. **Note for `[Game Chat]`:** Wire the new **Food (`food`)** resource economy/HUD (`icon_food.png`) and the Army Jeep's `Seat_0`..`Seat_4` troop boarding slots! Registry now tracks **94 2D assets** and **72 3D `.glb` models**.
 - **2026-12-30 `[Asset Chat]`:** Redesigned **Commanders 1–4** in stylized flat-shaded low-poly 3D per user visual references (preserving exact 7-node hierarchy for `voxel_unit_animator.gd` & `Y=0.0` grounding, keeping all 5 buildings untouched) and scaled up **Forger** (`cmd_forger.glb`: `2.02m` → **`2.44m`** tall heroic stature):
   - **Vanguard (2 Variants):** Bare-headed (NO helmet, red bionic eye) cobalt/gold Power Armor with Iron Halo & Storm Shield — updated `cmd_vanguard.glb` (`1.52×2.29×1.82` → `1.77×2.61×2.30`, Power Sword) and added new `cmd_vanguard_chainsword.glb` (`1.77×2.61×2.17`, ornate toothed Chainsword, `READY`) + `portrait_cmd_vanguard.png` (`UPDATED`) & `portrait_cmd_vanguard_chainsword.png` (`READY`).
   - **Field Engineer (`cmd_engineer.glb`, `UPDATED`):** `1.19×2.20×1.88` → `1.44×2.80×1.60` Crimson-robed Tech-Priest with hooded cyber skull-mask, green coolant vials, Omnissian Cog-Axe Staff & hovering Servo-Skull + updated `portrait_cmd_engineer.png`.
