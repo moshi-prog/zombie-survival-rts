@@ -30,14 +30,14 @@
   - Standard units: `512×512` (`128×128` cells); Hero (`~1.2×`) & Brute (`~1.4×`): `640×640` (`160×160` cells).
   - Facing **RIGHT** by default (Godot flips horizontally via `flip_h = true` for left), transparent `RGBA` PNG, **zero baked text** in any sprite or UI image.
 - **3D Open-World RTS Standards (`assets/models_3d/`):**
-  - **Hybrid Art Direction:** Existing approved **3D Buildings** (`hq_fire_station.glb`, `shelter_apartment.glb`, `scrap_foundry.glb`, `med_clinic_tent.glb`, `rooftop_greenhouse.glb`) remain untouched in micro-voxel style. **Walls/Fortifications, Watchtowers, Spikes/Traps, Deployables, and ALL Characters/Units (existing 6 + 5 Commanders + Zombie Spitter)** use **stylized flat-shaded low-poly 3D** (BrainchildPL RTS reference: crisp flat-shaded polygonal facets, tapered 6–8 sided logs with sharpened conical tips, beveled planks, chamfered sloped concrete Jersey barriers, sharp pointed wooden X-spikes, helical metallic barbed wire, beveled armor/weapons, warm matte roughness `0.86`, metal `0.65`, and `KHR_materials_emissive_strength`).
+  - **Hybrid Art Direction:** Existing approved **3D Buildings** (`hq_fire_station.glb`, `shelter_apartment.glb`, `scrap_foundry.glb`, `med_clinic_tent.glb`, `rooftop_greenhouse.glb`) remain untouched in micro-voxel style. **Walls/Fortifications, Watchtowers, Spikes/Traps, Deployables, and ALL 13 Characters/Units (existing 6 + 6 Commander variants + Zombie Spitter)** use **stylized flat-shaded low-poly 3D** (BrainchildPL RTS reference: crisp flat-shaded polygonal facets, tapered 6–8 sided logs with sharpened conical tips, beveled planks, chamfered sloped concrete Jersey barriers, sharp pointed wooden X-spikes, helical metallic barbed wire, beveled armor/weapons, warm matte roughness `0.86`, metal `0.65`, and `KHR_materials_emissive_strength`).
   - **Scale, Origin & Grid:** Every fortification/prop rests flush on **`Y = 0.0`**, centered at `(X=0, Z=0)` inside its **`4.0 × 4.0m`** snap tile (`X, Z ∈ [-2.0, +2.0]`, or **`8.0 × 4.0m`** for `2×1` gates `X ∈ [-4.0, +4.0]`).
   - **Auto-Tiling Wall Axis & Rotation Convention (Right-Handed Y-Up Godot):**
     - Straight walls connect **`-X` ↔ `+X`** with exterior facing **`-Z`** (`Z ∈ [-0.85, 0.0]`) and inner defender walkway on **`+Z`** (`Z ∈ [0.0, +1.0]`, deck `Y = 1.24–1.34m`).
     - Perimeter orientation: **North = `0°`**, **East = `-90°`**, **South = `180°`**, **West = `+90°`**.
     - Connectors: **Corner** connects `+X` & `+Z` (NW=`0°`, NE=`-90°`, SE=`180°`, SW=`+90°`); **T-Junction** connects `-X, +X, +Z`; **Cross** connects `±X, ±Z`; **Endcap** connects `-X` and caps toward `+X` (mirror `scale.x = -1` if capping a `-X` terminal edge).
-  - **Articulated 7-Node Character Convention (`voxel_unit_animator.gd`):** All 12 character `.glb` models face **`-Z` (forward)**, grounded at `Y = 0.0`, with exact 7-node hierarchy: `Root` → `Torso` → (`Head`, `ArmLeft`, `ArmRight`), plus `LegLeft`, `LegRight`.
-  - **Verification Sheets:** `assets/reference/lowpoly_walls_sheet.png` (5×5 snapped low-poly Tier 1 Wood & Tier 2 Concrete forts + 24 individual cards) & `assets/reference/lowpoly_units_commanders_sheet.png` (all 5 Commanders + 2 deployables + 6 restyled units + Zombie Spitter + scale lineup + 5 gold-rimmed UI portraits).
+  - **Articulated 7-Node Character Convention (`voxel_unit_animator.gd`):** All 13 character `.glb` models face **`-Z` (forward)**, grounded at `Y = 0.0`, with exact 7-node hierarchy: `Root` → `Torso` → (`Head`, `ArmLeft`, `ArmRight`), plus `LegLeft`, `LegRight`.
+  - **Verification & Catalog Sheets:** `assets/reference/lowpoly_walls_sheet.png` (5×5 snapped low-poly Tier 1 Wood & Tier 2 Concrete forts + 24 individual cards), `assets/reference/lowpoly_units_commanders_sheet.png` (all 6 Commander variants + Medic Drone + 7 troops/zombies + true scale lineup + 6 gold-rimmed UI portraits), and `assets/reference/master_catalog_buildings_world.png` (all 5 buildings, 3 vehicles, 3 deployables, 2 legacy forts, 8 urban props & 3 GridMap tiles).
 - **Naming Convention:** All registered 2D & 3D assets use lowercase `snake_case` paths. Never rename/move/resize registered paths without marking `UPDATED` in Section 3 and logging `old -> new` in Section 4.
 
 ---
@@ -61,9 +61,9 @@
 
 ## Section 3: Ready Asset Registry
 
-*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 57 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 12 articulated characters.)*
+*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 59 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 13 articulated characters.)*
 
-### 2D Sprites, Terrain, VFX & UI (79 Assets)
+### 2D Sprites, Terrain, VFX & UI (80 Assets)
 
 | Status | Category | Path | Dimensions (px) | Grid / Footprint | Notes |
 |---|---|---|---|---|---|
@@ -137,11 +137,12 @@
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_ranged.png` | `128×128` | Static | Transparent RGBA; Rifleman portrait card (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_specialist.png` | `128×128` | Static | Transparent RGBA; Pyro Specialist portrait card (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_hero.png` | `128×128` | Static | Transparent RGBA; Commander Hero gold-rimmed portrait card (no text) |
-| `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_vanguard.png` | `128×128` | Static | Transparent RGBA; Vanguard Commander gold-rimmed portrait (low-poly render, no text) |
-| `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_engineer.png` | `128×128` | Static | Transparent RGBA; Field Engineer Commander gold-rimmed portrait (low-poly render, no text) |
-| `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_medic.png` | `128×128` | Static | Transparent RGBA; Combat Medic Commander gold-rimmed portrait (low-poly render, no text) |
-| `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_sharpshooter.png` | `128×128` | Static | Transparent RGBA; Sharpshooter Commander gold-rimmed portrait (low-poly render, no text) |
-| `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_forger.png` | `128×128` | Static | Transparent RGBA; Dwarf Forger Commander gold-rimmed portrait (low-poly render, no text) |
+| `UPDATED` | UI (Commander Portrait) | `assets/ui/portrait_cmd_vanguard.png` | `128×128` | Static | Transparent RGBA; Bare-headed Power-Armor Vanguard (Power Sword, Iron Halo, Storm Shield, no text) |
+| `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_vanguard_chainsword.png` | `128×128` | Static | Transparent RGBA; Bare-headed Power-Armor Vanguard (Chainsword variant, Iron Halo, Storm Shield, no text) |
+| `UPDATED` | UI (Commander Portrait) | `assets/ui/portrait_cmd_engineer.png` | `128×128` | Static | Transparent RGBA; Crimson-robed Tech-Priest Field Engineer (Cog-Axe Staff & Servo-Skull, no text) |
+| `UPDATED` | UI (Commander Portrait) | `assets/ui/portrait_cmd_medic.png` | `128×128` | Static | Transparent RGBA; White fur-mantled neon-green visor Combat Medic flanked by 2 Orb Drones (no text) |
+| `UPDATED` | UI (Commander Portrait) | `assets/ui/portrait_cmd_sharpshooter.png` | `128×128` | Static | Transparent RGBA; Peaked-cap crimson-lined Dual-Pistol Officer Sharpshooter (no text) |
+| `UPDATED` | UI (Commander Portrait) | `assets/ui/portrait_cmd_forger.png` | `128×128` | Static | Transparent RGBA; Tall heroic bearded horned-helm Forger Commander (molten hammer, no text) |
 | `READY` | UI (9-Slice Frame) | `assets/ui/ui_panel_frame.png` | `96×96` | 9-slice (`12px` margin) | Transparent RGBA; dark riveted steel HUD panel frame (no text) |
 | `READY` | UI (Minimap Frame) | `assets/ui/ui_minimap_frame.png` | `256×256` | Transparent cutout | Transparent RGBA; steel radar bezel with blue corner brackets (no text) |
 | `READY` | UI (9-Slice Button) | `assets/ui/ui_button_normal.png` | `96×48` | 9-slice (`10px` margin) | Transparent RGBA; dark steel button normal state (no text) |
@@ -149,9 +150,9 @@
 
 ---
 
-### 3D Models Registry (`.glb`) — 57 Models
+### 3D Models Registry (`.glb`) — 59 Models
 
-*(All models sit flush on `Y = 0.0` with vertex-colored PBR + `KHR_materials_emissive_strength`. Existing 5 buildings are untouched micro-voxel; all 22 fortifications/traps, 2 deployables, 6 restyled characters, 5 Commanders, and Zombie Spitter are **stylized flat-shaded low-poly 3D**.)*
+*(All models sit flush on `Y = 0.0` with vertex-colored PBR + `KHR_materials_emissive_strength`. Existing 5 buildings are untouched micro-voxel; all 22 fortifications/traps, 3 deployables, 6 restyled characters, 6 Commander variants, and Zombie Spitter are **stylized flat-shaded low-poly 3D**.)*
 
 | Status | Category | Path | Bounds `W×H×D` (m) | Snap Grid | Notes |
 |---|---|---|---|---|---|
@@ -185,7 +186,8 @@
 | `UPDATED` | Fortification (Trap) | `assets/models_3d/models/fortifications/fort_wood_spikes.glb` | `4.0 × 1.85 × 1.58` | `4.0m` (`1×1`) | Low-poly razor-sharp tapered conical wooden X-stakes lashed to spine cross-log (`-Z` exterior) |
 | `UPDATED` | Fortification (Trap) | `assets/models_3d/models/fortifications/fort_barbed_wire.glb` | `4.0 × 1.20 × 1.06` | `4.0m` (`1×1`) | Low-poly angled steel X-frames wrapped in continuous faceted metallic helical razor-wire coils |
 | `READY` | Deployable (Engineer) | `assets/models_3d/models/fortifications/deploy_auto_turret.glb` | `1.51 × 2.04 × 2.12` | `free` | Low-poly Field Engineer twin-barrel armored tripod auto-turret with glowing cyan/red optics (`-Z` forward) |
-| `READY` | Deployable (Forger) | `assets/models_3d/models/fortifications/deploy_molten_anvil.glb` | `1.91 × 1.60 × 1.75` | `free` | Low-poly Dwarf Forger portable blazing forge hearth & glowing rune-etched blacksmith anvil |
+| `READY` | Deployable (Forger) | `assets/models_3d/models/fortifications/deploy_molten_anvil.glb` | `1.91 × 1.60 × 1.75` | `free` | Low-poly Forger portable blazing forge hearth & glowing rune-etched blacksmith anvil |
+| `READY` | Deployable (Medic) | `assets/models_3d/models/fortifications/deploy_medic_drone.glb` | `1.43 × 0.78 × 0.88` | `free` | Low-poly Combat Medic hovering armored spherical Orb Drone (segmented grey/white shell, orange marks, glowing cyan eye, twin thrusters) |
 | `UPDATED` | Character (Player) | `assets/models_3d/models/characters/char_scavenger_worker.glb` | `0.91 × 2.04 × 1.26` | `free` | Low-poly 7-node articulated worker (blue hard-hat, headlamp, timber pack, salvage pickaxe) |
 | `UPDATED` | Character (Player) | `assets/models_3d/models/characters/char_survivor_scout.glb` | `0.98 × 2.01 × 1.65` | `free` | Low-poly 7-node articulated scout (tactical goggles, blue scarf/cap, recon pack, carbine) |
 | `UPDATED` | Character (Player) | `assets/models_3d/models/characters/char_wall_guard.glb` | `1.08 × 2.09 × 1.75` | `free` | Low-poly 7-node articulated wall guard (blue chestplate, tactical helmet/visor, assault rifle) |
@@ -193,11 +195,12 @@
 | `UPDATED` | Character (Zombie) | `assets/models_3d/models/characters/zombie_runner.glb` | `0.73 × 1.56 × 1.06` | `free` | Low-poly 7-node articulated crouched red-hoodie sprinter (blazing red eyes, forward lunge) |
 | `UPDATED` | Character (Zombie) | `assets/models_3d/models/characters/zombie_riot_brute.glb` | `1.71 × 2.46 × 0.94` | `free` | Low-poly 7-node articulated mutated SWAT tank brute (glowing spine pustules, huge fists) |
 | `READY` | Character (Zombie) | `assets/models_3d/models/characters/zombie_spitter.glb` | `0.74 × 1.85 × 1.05` | `free` | Low-poly 7-node articulated hunched acid spitter with bulbous glowing toxic green acid sacs |
-| `READY` | Commander Hero | `assets/models_3d/models/characters/cmd_vanguard.glb` | `1.52 × 2.29 × 1.82` | `free` | Low-poly 7-node Vanguard Commander (cobalt/gold riot armor, cape, visor, tower shield & shock baton) |
-| `READY` | Commander Hero | `assets/models_3d/models/characters/cmd_engineer.glb` | `1.19 × 2.20 × 1.88` | `free` | Low-poly 7-node Field Engineer Commander (tech backpack, welding visor, gold power-wrench & carbine) |
-| `READY` | Commander Hero | `assets/models_3d/models/characters/cmd_medic.glb` | `1.12 × 2.19 × 1.82` | `free` | Low-poly 7-node Combat Medic Commander (white/cobalt coat, red cross med-pack, stim-carbine & vials) |
-| `READY` | Commander Hero | `assets/models_3d/models/characters/cmd_sharpshooter.glb` | `1.09 × 2.18 × 2.37` | `free` | Low-poly 7-node Sharpshooter Commander (open-front scout hood/cloak, rangefinder monocle, long sniper rifle) |
-| `READY` | Commander Hero | `assets/models_3d/models/characters/cmd_forger.glb` | `1.67 × 2.02 × 2.00` | `free` | Low-poly 7-node Dwarf-proportioned Forger Commander (braided beard, horned helm, blazing glowing forge-hammer) |
+| `UPDATED` | Commander Hero (1A) | `assets/models_3d/models/characters/cmd_vanguard.glb` | `1.77 × 2.61 × 2.30` | `free` | Redesigned 7-node bare-headed (NO helmet) Power-Armor Vanguard (bionic red eye, spiked Iron Halo, Storm Shield & Power Sword) |
+| `READY` | Commander Hero (1B) | `assets/models_3d/models/characters/cmd_vanguard_chainsword.glb` | `1.77 × 2.61 × 2.17` | `free` | New 7-node bare-headed Power-Armor Vanguard wielding ornate Gold/Gunmetal/Crimson-Hilt toothed Chainsword + Storm Shield & Iron Halo |
+| `UPDATED` | Commander Hero (2) | `assets/models_3d/models/characters/cmd_engineer.glb` | `1.44 × 2.80 × 1.60` | `free` | Redesigned 7-node Crimson-Robed Tech-Priest Engineer (hooded cyber skull-mask, green coolant vials, Omnissian Cog-Axe Staff & hovering Servo-Skull) |
+| `UPDATED` | Commander Hero (3) | `assets/models_3d/models/characters/cmd_medic.glb` | `2.28 × 2.21 × 1.32` | `free` | Redesigned 7-node White/Charcoal Exo-Armor Medic (white fur mantle, glowing neon-green V-visor & chest cross, flanked by 2 hovering Orb Drones) |
+| `UPDATED` | Commander Hero (4) | `assets/models_3d/models/characters/cmd_sharpshooter.glb` | `1.28 × 2.28 × 1.56` | `free` | Redesigned 7-node Peaked-Cap Naval/Commissar Officer Sharpshooter (red monocle, crimson-lined dark/gold coat, gold greaves, DUAL PISTOLS — no rifle) |
+| `UPDATED` | Commander Hero (5) | `assets/models_3d/models/characters/cmd_forger.glb` | `1.70 × 2.44 × 2.08` | `free` | Tall heroic (`2.44m`, scaled up from `2.02m`!) 7-node Forger Commander (braided beard, horned helm, furnace pack, buckler & blazing molten Forge-Hammer) |
 | `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_armored_pickup.glb` | `2.4 × 2.0 × 4.6` | `free` | Armored survivor pickup truck |
 | `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_police_cruiser.glb` | `2.4 × 1.8 × 4.6` | `free` | Abandoned city police cruiser |
 | `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_wrecked_sedan.glb` | `2.4 × 1.6 × 4.0` | `free` | Rusted wrecked sedan (scrap salvage / cover) |
@@ -213,12 +216,19 @@
 | `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_sidewalk_curb.glb` | `4.0 × 0.4 × 4.0` | `4.0m` (`1×1`) | Seamless modular sidewalk & curb tile |
 | `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_overgrown_lot.glb` | `4.0 × 0.6 × 4.0` | `4.0m` (`1×1`) | Seamless modular overgrown lot tile |
 
-*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & contact sheets in `assets/reference/` including `lowpoly_walls_sheet.png` & `lowpoly_units_commanders_sheet.png`, 6 bonus text-free UI icons in `assets/ui/extras/`, and earlier `.vox` sources in `assets/models_3d/vox/`.)*
+*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & master catalog sheets in `assets/reference/` including `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, and `master_catalog_buildings_world.png`, 6 bonus text-free UI icons in `assets/ui/extras/`, and earlier `.vox` sources in `assets/models_3d/vox/`.)*
 
 ---
 
 ## Section 4: Recent Changes
 
+- **2026-12-30 `[Asset Chat]`:** Redesigned **Commanders 1–4** in stylized flat-shaded low-poly 3D per user visual references (preserving exact 7-node hierarchy for `voxel_unit_animator.gd` & `Y=0.0` grounding, keeping all 5 buildings untouched) and scaled up **Forger** (`cmd_forger.glb`: `2.02m` → **`2.44m`** tall heroic stature):
+  - **Vanguard (2 Variants):** Bare-headed (NO helmet, red bionic eye) cobalt/gold Power Armor with Iron Halo & Storm Shield — updated `cmd_vanguard.glb` (`1.52×2.29×1.82` → `1.77×2.61×2.30`, Power Sword) and added new `cmd_vanguard_chainsword.glb` (`1.77×2.61×2.17`, ornate toothed Chainsword, `READY`) + `portrait_cmd_vanguard.png` (`UPDATED`) & `portrait_cmd_vanguard_chainsword.png` (`READY`).
+  - **Field Engineer (`cmd_engineer.glb`, `UPDATED`):** `1.19×2.20×1.88` → `1.44×2.80×1.60` Crimson-robed Tech-Priest with hooded cyber skull-mask, green coolant vials, Omnissian Cog-Axe Staff & hovering Servo-Skull + updated `portrait_cmd_engineer.png`.
+  - **Combat Medic (`cmd_medic.glb`, `UPDATED`):** `1.12×2.19×1.82` → `2.28×2.21×1.32` White/charcoal exo-armor with plush white fur mantle, glowing neon-green V-visor & chest cross, flanked by 2 hovering Armored Orb Drones + added standalone `assets/models_3d/models/fortifications/deploy_medic_drone.glb` (`1.43×0.78×0.88`, `READY`) + updated `portrait_cmd_medic.png`.
+  - **Sharpshooter (`cmd_sharpshooter.glb`, `UPDATED`):** `1.09×2.18×2.37` → `1.28×2.28×1.56` Peaked-cap crimson-lined dark/gold Naval/Commissar Officer with red monocle, gold greaves, and **DUAL PISTOLS** (no rifle) + updated `portrait_cmd_sharpshooter.png`.
+  - **Forger (`cmd_forger.glb`, `UPDATED`):** `1.67×2.02×2.00` → `1.70×2.44×2.08` full tall heroic stature + updated `portrait_cmd_forger.png`.
+  - Updated `assets/reference/lowpoly_units_commanders_sheet.png` (all 13 articulated units, scale lineup & 6 portraits) and added `assets/reference/master_catalog_buildings_world.png` (all 5 buildings, 3 vehicles, 3 deployables, 2 legacy forts, 8 urban props & 3 GridMap tiles). Registry now tracks **80 2D assets** and **59 3D `.glb` models**.
 - **2026-12-30 `[Asset Chat]`:** Upgraded **walls/fortifications, watchtowers, spikes/barbed wire (22 `.glb`s)** and **existing 6 articulated characters** in-place to **stylized flat-shaded low-poly 3D** (marked `UPDATED`, preserving exact filenames, `4.0m`/`8.0m` snap grid, `Y=0.0` origin, door hinge pivots, and 7-node hierarchy for `voxel_unit_animator.gd` — **all 5 existing buildings kept untouched**). Created **5 new articulated low-poly Commander Heroes** (`cmd_vanguard`, `cmd_engineer`, `cmd_medic`, `cmd_sharpshooter`, and Dwarf-proportioned bearded `cmd_forger`), **2 Commander deployables** (`deploy_auto_turret.glb`, `deploy_molten_anvil.glb`), **bonus `zombie_spitter.glb`**, and **5 gold-rimmed `128×128` RGBA Commander UI portraits** (`portrait_cmd_*.png`, zero text) — all marked `READY`. Rendered direct-`.glb` verification sheets `assets/reference/lowpoly_walls_sheet.png` and `assets/reference/lowpoly_units_commanders_sheet.png`.
 - **2026-12-30 `[Game Chat]`:** Updated Section 2 & `instructions/GAME_DESIGN.md` per user art direction: keep all existing **buildings** untouched, while upgrading **walls/fortifications, spikes/traps, existing 6 characters, and the 5 new Commanders** to a **clean stylized flat-shaded low-poly 3D** style (BrainchildPL RTS reference — tapered hexagonal/octagonal timber logs, beveled planks/armor, sharp pointed conical spikes, chamfered concrete barriers — NOT blocky voxel cubes) while keeping exact filenames, `4.0m` snap grid, `Y=0.0` origin, and 7-node character animation hierarchy.
 - **2026-12-30 `[Game Chat]`:** Pulled and verified commit `259011b` (20 modular 3D wall fortifications + 6 build portraits + 49-model 3D registry — zero seam gaps on `voxel_walls_sheet.png`). Updated `instructions/GAME_DESIGN.md` and `instructions/GAME_STATUS.md` with finalized 3D Infinite Open-World design (chunk streaming + frustum/occlusion culling, no classic minimap, Day/Night darkness & horde threat, Tier 1 Wood → Tier 2 Concrete → Tier 3 Fortress, and 5 Commander classes: Vanguard, Field Engineer, Combat Medic, Sharpshooter, and Dwarf-style Forger, with unlimited Commanders after HQ Tier 3). Added Section 2 requests for the 5 articulated 3D Commander models + deployables/portraits and missing Tier 1/3 buildings, torches, Spitter/Hive, and natural terrain tiles.
