@@ -23,8 +23,8 @@ assets/
 │   ├── player/             # 5 uniform 4x4 spritesheets (worker, melee, ranged, specialist, hero)
 │   └── zombies/            # 4 uniform 4x4 spritesheets (walker, runner, brute, spitter)
 ├── vfx/                    # 7 transparent projectiles, horizontal FX strips, and blood decal
-├── ui/                     # 32 transparent HUD icons, 128x128 portraits, 9-slice frames (+ extras/)
-└── models_3d/              # 49 Godot 4.8 .glb + MagicaVoxel .vox micro-voxel 3D assets (0.20m world / 0.06m chars)
+├── ui/                     # 37 transparent HUD icons, 128x128 portraits (incl. 5 gold Commander cards), 9-slice frames (+ extras/)
+└── models_3d/              # 57 Godot 4.8 .glb models (approved voxel buildings + stylized flat-shaded low-poly walls, traps, troops, zombies & 5 Commanders)
 ```
 
 ## Technical Rules for Godot 4.8
@@ -38,12 +38,13 @@ assets/
      - **Row 1:** Walk / Move (4 frames)
      - **Row 2:** Attack — or Gather/Build for Worker (4 frames)
      - **Row 3:** Death (4 frames)
-5. **3D Modular Wall & Fortification Grid (`assets/models_3d/`):**
-   - **Voxel size:** `0.20m` for world/fortifications (`20` voxels = `4.0m` snap grid); `0.06m` for articulated 7-node characters.
-   - **Origin:** Centered at `(0, 0, 0)` on `4.0 × 4.0m` tile (`X, Z ∈ [-2.0, +2.0]`, `8.0m` gates `X ∈ [-4.0, +4.0]`), resting flush on **`Y = 0.0`**.
+5. **3D Open-World & Modular Wall Grid (`assets/models_3d/`):**
+   - **Hybrid Style:** Keep existing 5 approved **buildings** in micro-voxel style. All **walls, watchtowers, spikes/traps, deployables, and ALL 12 articulated characters (troops, zombies, 5 Commanders)** use **stylized flat-shaded low-poly 3D** (beveled planks, tapered octagonal logs with conical tips, chamfered sloped concrete barriers, sharp conical X-spikes, faceted armor/weapons, vertex-colored PBR + `KHR_materials_emissive_strength`).
+   - **Origin & Grid:** Centered at `(0, 0, 0)` on **`4.0 × 4.0m`** tile (`X, Z ∈ [-2.0, +2.0]`, `8.0m` gates `X ∈ [-4.0, +4.0]`), resting flush on **`Y = 0.0`**.
    - **Connectors:** Straight runs `-X`↔`+X` (exterior `-Z`, inner walkway `+Z`); Corner connects `+X` & `+Z` (NW=`0°`, NE=`-90°`, SE=`180°`, SW=`+90°`); T-Junction connects `-X, +X, +Z`; Cross connects `±X, ±Z`; Endcap connects `-X` and caps `+X`.
    - **Hinged Wood Gate Doors:** Mount `wall_wood_gate_door_left.glb` at `(-1.4, 0, -0.4)` (`rot.y: 0°→-95°`) and `wall_wood_gate_door_right.glb` at `(+1.4, 0, -0.4)` (`rot.y: 0°→+95°`) under `wall_wood_gate_frame.glb`.
-   - **Tier 2 Corner Note:** Use `barricade_wall_corner_snap.glb` for exact flush auto-tiling with existing `barricade_wall_straight.glb` (legacy `barricade_wall_corner.glb` is preserved untouched).
+   - **Articulated Character Hierarchy:** All 12 characters (`char_*`, `zombie_*`, `cmd_*`) face **`-Z`** forward, grounded at `Y = 0.0`, using exact 7-node hierarchy (`Root` → `Torso` → `Head`/`ArmLeft`/`ArmRight`, plus `LegLeft`/`LegRight`) compatible with `voxel_unit_animator.gd`.
+   - **Tier 2 Corner Note:** Use `barricade_wall_corner_snap.glb` for exact flush auto-tiling with `barricade_wall_straight.glb` (legacy `barricade_wall_corner.glb` is preserved untouched).
 6. **Naming Convention & Stability:**
    - All registered 2D & 3D assets use lowercase **`snake_case`** matching `ASSET_SYNC.md`.
    - Never rename, move, or resize any registered asset without marking it `UPDATED` (or `DEPRECATED`) in `ASSET_SYNC.md` Section 3 and logging the exact `old -> new` change in Section 4.
