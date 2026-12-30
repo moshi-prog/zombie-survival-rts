@@ -53,14 +53,6 @@ func build_starter_base() -> void:
 	_place_building("farm_chicken_coop", Vector3(-7.6, 0.0, 3.0), 90.0)
 	_place_building("scrap_foundry", Vector3(7.8, 0.0, -4.0), -90.0)
 
-	# Parked 5-Seat Army Jeep inside the yard (ready for Milestone 2 troop boarding!)
-	var jeep := AssetCatalog.instantiate_model("vehicle_army_jeep", 145.0, true)
-	if jeep != null:
-		jeep.name = "StarterArmyJeep"
-		jeep.position = Vector3(7.2, 0.0, 6.2)
-		jeep.rotation_degrees.y = -24.0
-		add_child(jeep)
-
 	# --- 3. Warm Night-Lighting Burn Barrels (Courtyard & Gate) ---
 	var barrel_positions: Array[Vector3] = [
 		Vector3(-4.6, 0.0, -2.0),

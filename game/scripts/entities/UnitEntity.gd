@@ -1,8 +1,13 @@
 extends Node3D
 class_name UnitEntity
-## Articulated 3D RTS unit (Commander, Human Troop, or Zombie).
-## Uses voxel_unit_animator.gd for 7-node limb animation and VisibleOnScreenNotifier3D
-## to pause off-screen animation (frustum optimization).
+## Articulated 3D RTS unit (Commander, Human Troop, or Zombie) with:
+## - 7-node voxel_unit_animator.gd animation + VisibleOnScreenNotifier3D off-screen sleep
+## - Auto-combat, splash AoE, Field Medic auto-healing, and focus-target attacking
+## - Commander XP / Leveling, temporary buffs, and active ability cooldowns
+## - 5-Seat Army Jeep boarding & disembarking support
+
+signal died(unit: UnitEntity, killer: UnitEntity)
+signal leveled_up(unit: UnitEntity, new_level: int)
 
 enum Team { PLAYER, ZOMBIE }
 
@@ -13,27 +18,55 @@ var portrait_id: String = "portrait_worker"
 var team: Team = Team.PLAYER
 var is_commander: bool = false
 var abilities: Array = []
+var ability_specs: Array = []
+var ability_cooldowns: Array[float] = [0.0, 0.0, 0.0]
 
 var max_hp: int = 120
 var hp: int = 120
 var damage: int = 14
 var move_speed: float = 5.6
 var attack_range: float = 2.5
+var attack_cd: float = 1.0
+var splash_radius: float = 0.0
+var is_flame: bool = false
+var is_healer: bool = false
+var heal_amount: int = 0
+var heal_range: float = 8.0
+var xp_reward: int = 30
+
 var level: int = 1
 var xp: int = 0
+var xp_to_next: int = 100
+var is_dead: bool = false
 
+# Buffs
+var _buff_timer: float = 0.0
+var _dmg_mult: float = 1.0
+var _spd_mult: float = 1.0
+var _armor_mult: float = 1.0
+
+# Orders & state
 var is_selected: bool = false
 var has_move_target: bool = false
 var move_target: Vector3 = Vector3.ZERO
+var attack_target: UnitEntity = null
+var pending_board_vehicle: VehicleEntity = null
+var is_seated: bool = false
+var seated_in_vehicle: VehicleEntity = null
 var patrol_anchor: Vector3 = Vector3.ZERO
 var is_wandering: bool = false
 
+var _combat_timer: float = 0.0
 var _model_root: Node3D = null
 var _selection_ring: MeshInstance3D = null
 var _notifier: VisibleOnScreenNotifier3D = null
 var _lantern_light: OmniLight3D = null
 var _wander_timer: float = 0.0
 var _on_screen: bool = true
+
+var _vfx_root: Node3D = null
+var _get_allies_cb: Callable
+var _get_enemies_cb: Callable
 
 static var _ring_mesh: TorusMesh = null
 static var _ring_mat_player: StandardMaterial3D = null
@@ -72,45 +105,49 @@ func setup(config: Dictionary) -> void:
 	team = config.get("team", Team.PLAYER)
 	is_commander = config.get("is_commander", false)
 	abilities = config.get("abilities", [])
+	ability_specs = config.get("ability_specs", [])
+	ability_cooldowns = [0.0, 0.0, 0.0]
+
 	max_hp = config.get("max_hp", 120)
 	hp = max_hp
 	damage = config.get("damage", 14)
 	move_speed = config.get("move_speed", 5.6)
 	attack_range = config.get("attack_range", 2.5)
+	attack_cd = config.get("attack_cd", 1.0)
+	splash_radius = config.get("splash_radius", 0.0)
+	is_flame = config.get("is_flame", false)
+	is_healer = config.get("healer", false)
+	heal_amount = config.get("heal_amount", 18)
+	heal_range = config.get("heal_range", 8.5)
+	xp_reward = config.get("xp_reward", 35)
 	is_wandering = config.get("is_wandering", false)
 	name = "%s_%s" % [unit_id, str(get_instance_id()).right(4)]
 
 	var model_id: String = config.get("model_id", "char_scavenger_worker")
-	_model_root = AssetCatalog.instantiate_model(model_id, 130.0, true)
+	_model_root = AssetCatalog.instantiate_model(model_id, 135.0, true)
 	if _model_root != null:
 		AssetCatalog.attach_unit_animator(_model_root, team == Team.ZOMBIE, 7.5 if team == Team.PLAYER else 5.5)
 		add_child(_model_root)
 
-	# Selection ring (cobalt for troops, gold for Commanders)
 	_selection_ring = MeshInstance3D.new()
 	_selection_ring.mesh = _ring_mesh
 	_selection_ring.material_override = _ring_mat_cmd if is_commander else _ring_mat_player
 	_selection_ring.position = Vector3(0.0, 0.06, 0.0)
-	if is_commander:
-		_selection_ring.scale = Vector3(1.22, 0.35, 1.22)
-	else:
-		_selection_ring.scale = Vector3(0.95, 0.35, 0.95)
+	_selection_ring.scale = Vector3(1.22, 0.35, 1.22) if is_commander else Vector3(0.95, 0.35, 0.95)
 	_selection_ring.visible = false
 	_selection_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_selection_ring)
 
-	# Commanders carry a tactical lantern/visor glow at night
 	if is_commander:
 		_lantern_light = OmniLight3D.new()
 		_lantern_light.position = Vector3(0.0, 2.2, 0.0)
 		_lantern_light.light_color = Color(1.0, 0.85, 0.58)
 		_lantern_light.light_energy = 0.0
-		_lantern_light.omni_range = 12.0
+		_lantern_light.omni_range = 12.5
 		_lantern_light.omni_attenuation = 1.4
 		_lantern_light.shadow_enabled = false
 		add_child(_lantern_light)
 
-	# Off-screen frustum animation sleep notifier
 	_notifier = VisibleOnScreenNotifier3D.new()
 	_notifier.aabb = AABB(Vector3(-1.2, 0.0, -1.2), Vector3(2.4, 3.0, 2.4))
 	_notifier.screen_entered.connect(_on_screen_entered)
@@ -120,10 +157,16 @@ func setup(config: Dictionary) -> void:
 	patrol_anchor = global_position
 
 
+func bind_combat_context(vfx_root: Node3D, get_allies: Callable, get_enemies: Callable) -> void:
+	_vfx_root = vfx_root
+	_get_allies_cb = get_allies
+	_get_enemies_cb = get_enemies
+
+
 func set_selected(sel: bool) -> void:
 	is_selected = sel
 	if _selection_ring != null:
-		_selection_ring.visible = sel
+		_selection_ring.visible = sel and not is_seated
 
 
 func set_night_light_factor(factor: float) -> void:
@@ -133,13 +176,129 @@ func set_night_light_factor(factor: float) -> void:
 
 
 func command_move_to(target: Vector3) -> void:
+	if is_seated:
+		return
+	pending_board_vehicle = null
+	attack_target = null
 	move_target = Vector3(target.x, 0.0, target.z)
 	has_move_target = true
 
 
+func command_attack_target(target: UnitEntity) -> void:
+	if is_seated or target == null or target.is_dead:
+		return
+	pending_board_vehicle = null
+	has_move_target = false
+	attack_target = target
+
+
+func command_board_vehicle(vehicle: VehicleEntity) -> void:
+	if is_seated or vehicle == null:
+		return
+	attack_target = null
+	pending_board_vehicle = vehicle
+	has_move_target = false
+
+
 func command_stop() -> void:
 	has_move_target = false
-	_set_anim_state(0) # IDLE
+	attack_target = null
+	pending_board_vehicle = null
+	_set_anim_state(0)
+
+
+func enter_vehicle(vehicle: VehicleEntity, seat_node: Node3D) -> void:
+	is_seated = true
+	seated_in_vehicle = vehicle
+	pending_board_vehicle = null
+	has_move_target = false
+	attack_target = null
+	set_selected(false)
+	_set_anim_state(0)
+	var old_parent := get_parent()
+	if old_parent != null:
+		old_parent.remove_child(self)
+	seat_node.add_child(self)
+	position = Vector3(0.0, -0.22, 0.0)
+	rotation = Vector3.ZERO
+	scale = Vector3.ONE * 0.86
+
+
+func exit_vehicle(world_parent: Node3D, drop_pos: Vector3) -> void:
+	is_seated = false
+	seated_in_vehicle = null
+	var old_parent := get_parent()
+	if old_parent != null:
+		old_parent.remove_child(self)
+	world_parent.add_child(self)
+	global_position = Vector3(drop_pos.x, 0.0, drop_pos.z)
+	rotation = Vector3.ZERO
+	scale = Vector3.ONE
+
+
+func is_ability_ready(idx: int) -> bool:
+	return idx >= 0 and idx < ability_cooldowns.size() and ability_cooldowns[idx] <= 0.0
+
+
+func start_ability_cooldown(idx: int) -> void:
+	if idx >= 0 and idx < ability_specs.size():
+		ability_cooldowns[idx] = float(ability_specs[idx].get("cd", 10.0))
+
+
+func apply_buff(duration: float, dmg_mult: float, spd_mult: float, armor_mult: float = 1.0) -> void:
+	_buff_timer = maxf(_buff_timer, duration)
+	_dmg_mult = maxf(_dmg_mult, dmg_mult)
+	_spd_mult = maxf(_spd_mult, spd_mult)
+	_armor_mult = minf(_armor_mult, armor_mult)
+
+
+func heal(amount: int) -> void:
+	if is_dead:
+		return
+	hp = mini(max_hp, hp + amount)
+
+
+func take_damage(raw_amount: int, attacker: UnitEntity = null) -> void:
+	if is_dead:
+		return
+	var actual := maxi(1, int(round(float(raw_amount) * _armor_mult)))
+	hp -= actual
+	# Retaliate if idle zombie is hit
+	if team == Team.ZOMBIE and attack_target == null and attacker != null and is_instance_valid(attacker) and not attacker.is_dead:
+		attack_target = attacker
+	if hp <= 0:
+		hp = 0
+		is_dead = true
+		set_selected(false)
+		died.emit(self, attacker)
+		if _vfx_root != null:
+			VFXHelper.spawn_ring_burst(_vfx_root, global_position, 2.2, Color(0.85, 0.22, 0.22, 0.8), 0.35)
+		queue_free()
+
+
+func gain_xp(amount: int) -> void:
+	if not is_commander or is_dead:
+		return
+	xp += amount
+	while xp >= xp_to_next:
+		xp -= xp_to_next
+		level += 1
+		xp_to_next = int(round(float(xp_to_next) * 1.45))
+		max_hp += 65
+		hp = max_hp
+		damage += 8
+		leveled_up.emit(self, level)
+		if _vfx_root != null:
+			VFXHelper.spawn_ring_burst(_vfx_root, global_position, 5.2, Color(1.0, 0.86, 0.25, 0.95), 0.65)
+		GameState.notify("%s reached Level %d! (+65 HP, +8 DMG)" % [display_name, level], Color(1.0, 0.88, 0.35))
+
+
+func get_effective_damage() -> int:
+	return int(round(float(damage) * _dmg_mult))
+
+
+func get_effective_speed() -> float:
+	return move_speed * _spd_mult
 
 
 func _on_screen_entered() -> void:
@@ -155,7 +314,84 @@ func _on_screen_exited() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_wandering and not has_move_target:
+	if is_dead:
+		return
+
+	# Tick cooldowns & buffs even if seated!
+	for i in range(ability_cooldowns.size()):
+		if ability_cooldowns[i] > 0.0:
+			ability_cooldowns[i] = maxf(0.0, ability_cooldowns[i] - delta)
+	if _buff_timer > 0.0:
+		_buff_timer -= delta
+		if _buff_timer <= 0.0:
+			_dmg_mult = 1.0
+			_spd_mult = 1.0
+			_armor_mult = 1.0
+
+	if is_seated:
+		return
+
+	_combat_timer = maxf(0.0, _combat_timer - delta)
+
+	# 1. Pending Vehicle Boarding
+	if pending_board_vehicle != null:
+		if not is_instance_valid(pending_board_vehicle) or not pending_board_vehicle.has_free_seat():
+			pending_board_vehicle = null
+		else:
+			var dist_v := global_position.distance_to(pending_board_vehicle.global_position)
+			if dist_v <= 3.6:
+				if pending_board_vehicle.board_unit(self):
+					GameState.notify("%s boarded Army Jeep (%d/5)" % [display_name, pending_board_vehicle.passengers.size()], Color(0.45, 0.90, 1.0))
+					return
+				else:
+					pending_board_vehicle = null
+			else:
+				_move_step_toward(pending_board_vehicle.global_position, delta)
+				return
+
+	# 2. Explicit Move Order takes priority
+	if has_move_target:
+		var dist := _move_step_toward(move_target, delta)
+		if dist <= 0.4:
+			has_move_target = false
+			_set_anim_state(0)
+		return
+
+	# 3. Field Medic passive squad healing when not moving
+	if is_healer and _combat_timer <= 0.0 and _get_allies_cb.is_valid():
+		var wounded := _find_wounded_ally(heal_range)
+		if wounded != null:
+			_face_point(wounded.global_position, delta)
+			wounded.heal(heal_amount)
+			_combat_timer = 1.4
+			_set_anim_state(4)
+			if _vfx_root != null:
+				VFXHelper.spawn_tracer(_vfx_root, global_position + Vector3(0, 1.3, 0), wounded.global_position + Vector3(0, 1.2, 0), Color(0.32, 1.0, 0.56), 0.07, 0.18)
+			return
+
+	# 4. Combat Target Acquisition & Attack
+	if attack_target != null and (not is_instance_valid(attack_target) or attack_target.is_dead or attack_target.is_seated):
+		attack_target = null
+	if attack_target == null and _get_enemies_cb.is_valid():
+		var aggro_range := maxf(attack_range + 4.0, 11.0 if team == Team.PLAYER else 13.0)
+		attack_target = _find_nearest_enemy(aggro_range)
+
+	if attack_target != null:
+		var d_enemy := global_position.distance_to(attack_target.global_position)
+		if d_enemy <= attack_range:
+			_face_point(attack_target.global_position, delta)
+			_set_anim_state(4) # ATTACK
+			if _combat_timer <= 0.0:
+				_perform_attack(attack_target)
+			return
+		elif d_enemy <= 24.0:
+			_move_step_toward(attack_target.global_position, delta)
+			return
+		else:
+			attack_target = null
+
+	# 5. Ambient Zombie Wandering
+	if is_wandering:
 		_wander_timer -= delta
 		if _wander_timer <= 0.0:
 			_wander_timer = randf_range(2.8, 6.2)
@@ -163,27 +399,94 @@ func _process(delta: float) -> void:
 			var dist := randf_range(2.5, 9.5)
 			move_target = patrol_anchor + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
 			has_move_target = true
+			return
 
-	if has_move_target:
-		var to_target := move_target - global_position
-		to_target.y = 0.0
-		var dist := to_target.length()
-		if dist <= 0.35:
-			has_move_target = false
-			_set_anim_state(0) # IDLE
-		else:
-			var dir := to_target / dist
-			var step := minf(dist, move_speed * delta)
-			global_position += dir * step
-			# All 22 articulated character .glbs face -Z forward
-			var target_yaw := atan2(-dir.x, -dir.z)
-			rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 12.0))
-			if team == Team.ZOMBIE:
-				_set_anim_state(2 if move_speed > 3.6 else 3) # RUN or SHAMBLE
-			else:
-				_set_anim_state(1) # WALK
+	_set_anim_state(0)
+
+
+func _perform_attack(target: UnitEntity) -> void:
+	_combat_timer = attack_cd / maxf(0.5, _spd_mult)
+	var dmg := get_effective_damage()
+	if _vfx_root != null and attack_range > 3.5:
+		var col := Color(1.0, 0.88, 0.35)
+		if team == Team.ZOMBIE:
+			col = Color(0.45, 1.0, 0.22)
+		elif is_flame:
+			col = Color(1.0, 0.45, 0.12)
+		elif unit_id == "sniper":
+			col = Color(0.45, 0.95, 1.0)
+		VFXHelper.spawn_tracer(_vfx_root, global_position + Vector3(0, 1.35, 0), target.global_position + Vector3(0, 1.15, 0), col, 0.11 if is_flame else 0.07, 0.14)
+
+	if splash_radius > 0.1 and _get_enemies_cb.is_valid():
+		var enemies: Array = _get_enemies_cb.call()
+		for e in enemies:
+			if is_instance_valid(e) and not (e as UnitEntity).is_dead:
+				if (e as UnitEntity).global_position.distance_to(target.global_position) <= splash_radius:
+					(e as UnitEntity).take_damage(dmg, self)
+		if _vfx_root != null:
+			VFXHelper.spawn_ring_burst(_vfx_root, target.global_position, splash_radius, Color(1.0, 0.48, 0.14, 0.85), 0.32)
 	else:
-		_set_anim_state(0)
+		target.take_damage(dmg, self)
+
+
+func _find_nearest_enemy(max_dist: float) -> UnitEntity:
+	var enemies: Array = _get_enemies_cb.call()
+	var best: UnitEntity = null
+	var best_d := max_dist
+	for e in enemies:
+		if not is_instance_valid(e):
+			continue
+		var ue := e as UnitEntity
+		if ue.is_dead or ue.is_seated:
+			continue
+		var d := global_position.distance_to(ue.global_position)
+		if d < best_d:
+			best_d = d
+			best = ue
+	return best
+
+
+func _find_wounded_ally(max_dist: float) -> UnitEntity:
+	var allies: Array = _get_allies_cb.call()
+	var best: UnitEntity = null
+	var best_ratio := 0.99
+	for a in allies:
+		if not is_instance_valid(a):
+			continue
+		var ua := a as UnitEntity
+		if ua.is_dead or ua.is_seated or ua == self:
+			continue
+		if global_position.distance_to(ua.global_position) <= max_dist:
+			var r := float(ua.hp) / float(maxi(1, ua.max_hp))
+			if r < best_ratio:
+				best_ratio = r
+				best = ua
+	return best
+
+
+func _move_step_toward(dest: Vector3, delta: float) -> float:
+	var to_target := dest - global_position
+	to_target.y = 0.0
+	var dist := to_target.length()
+	if dist <= 0.1:
+		return dist
+	var dir := to_target / dist
+	var step := minf(dist, get_effective_speed() * delta)
+	global_position += dir * step
+	_face_point(dest, delta)
+	if team == Team.ZOMBIE:
+		_set_anim_state(2 if move_speed > 3.6 else 3)
+	else:
+		_set_anim_state(1)
+	return dist
+
+
+func _face_point(dest: Vector3, delta: float) -> void:
+	var dir := dest - global_position
+	dir.y = 0.0
+	if dir.length_squared() > 0.001:
+		var target_yaw := atan2(-dir.x, -dir.z)
+		rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 12.0))
 
 
 func _set_anim_state(anim_enum_val: int) -> void:

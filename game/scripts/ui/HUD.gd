@@ -1,13 +1,19 @@
 extends CanvasLayer
 class_name GameHUD
-## Clean Minimap-Free Warcraft-style RTS HUD:
-## - Top resource & Day/Night bar (Wood, Scrap, Food, Supply, HQ Tier, Commander cap)
-## - Bottom centered selection portrait & command card (zero classic minimap!)
-## - Starting Commander Picker modal (all 6 Commander variants with gold-rimmed portraits)
-## - Toggleable F3 Open-World Frustum Culling telemetry overlay
-## - RTS drag-selection marquee overlay
+## Clean Minimap-Free Warcraft-style RTS HUD (Milestone 2):
+## - Top resource, HQ Tier Upgrade, Train Troops [B], Recruit Commander [R], and Day/Night bar
+## - Bottom centered selection portrait & contextual command/ability card (ZERO classic minimap!)
+## - Commander Active Ability buttons [Z] / [C] / [V] with live cooldown display
+## - 5-Seat Army Jeep passenger counter & Unload All [U] button
+## - Toggleable Troop Training Drawer (all 8 human troops + Jeep) & Commander Recruitment Drawer
 
 signal commander_chosen(commander_id: String)
+signal recruit_commander_requested(commander_id: String)
+signal train_troop_requested(troop_id: String)
+signal build_jeep_requested()
+signal upgrade_hq_requested()
+signal ability_triggered(index: int)
+signal unload_jeep_requested()
 signal toggle_gate_requested()
 signal toggle_day_night_requested()
 signal center_hq_requested()
@@ -18,6 +24,7 @@ var _scrap_lbl: Label
 var _food_lbl: Label
 var _supply_lbl: Label
 var _tier_lbl: Label
+var _upgrade_btn: Button
 var _clock_lbl: Label
 var _phase_lbl: Label
 var _phase_icon: TextureRect
@@ -29,9 +36,22 @@ var _sel_role_lbl: Label
 var _sel_stats_lbl: Label
 var _abilities_lbl: Label
 
+var _ability_row: HBoxContainer
+var _ability_btns: Array[Button] = []
+var _unload_btn: Button
+
+var _toast_panel: PanelContainer
+var _toast_lbl: Label
+var _toast_timer: float = 0.0
+
 var _debug_panel: PanelContainer
 var _debug_lbl: Label
 var _picker_overlay: Control
+var _train_drawer: PanelContainer
+var _recruit_drawer: PanelContainer
+var _recruit_title_lbl: Label
+var _troop_buttons: Array[Dictionary] = []
+
 var _marquee_control: Control
 var _marquee_rect: Rect2 = Rect2()
 var _marquee_active: bool = false
@@ -46,16 +66,29 @@ func _ready() -> void:
 	_build_styles()
 	_build_marquee_layer()
 	_build_top_bar()
+	_build_toast_banner()
 	_build_bottom_bar()
 	_build_debug_overlay()
+	_build_train_drawer()
+	_build_recruit_drawer()
 	_build_commander_picker()
 
 	GameState.resources_changed.connect(_refresh_resources)
+	GameState.hq_tier_changed.connect(func(_t): _refresh_resources())
 	GameState.day_night_changed.connect(_refresh_clock)
 	GameState.selection_changed.connect(_refresh_selection)
+	GameState.status_message.connect(_show_toast)
+
 	_refresh_resources()
 	_refresh_clock(GameState.day_number, GameState.time_of_day, GameState.is_night)
 	_refresh_selection([])
+
+
+func _process(delta: float) -> void:
+	if _toast_timer > 0.0:
+		_toast_timer -= delta
+		if _toast_timer <= 0.0 and _toast_panel != null:
+			_toast_panel.visible = false
 
 
 func set_marquee(active: bool, rect: Rect2) -> void:
@@ -74,6 +107,22 @@ func hide_picker() -> void:
 		_picker_overlay.visible = false
 
 
+func toggle_train_drawer() -> void:
+	if _train_drawer != null:
+		_train_drawer.visible = not _train_drawer.visible
+		if _train_drawer.visible and _recruit_drawer != null:
+			_recruit_drawer.visible = false
+		_refresh_resources()
+
+
+func toggle_recruit_drawer() -> void:
+	if _recruit_drawer != null:
+		_recruit_drawer.visible = not _recruit_drawer.visible
+		if _recruit_drawer.visible and _train_drawer != null:
+			_train_drawer.visible = false
+		_refresh_resources()
+
+
 func set_gate_state(is_open: bool) -> void:
 	if _gate_btn != null:
 		_gate_btn.text = "Close Gate [G]" if is_open else "Open Gate [G]"
@@ -89,6 +138,19 @@ func update_debug_stats(text: String) -> void:
 		_debug_lbl.text = text
 
 
+func refresh_live_selection_status() -> void:
+	_refresh_selection(GameState.selected_entities)
+
+
+func _show_toast(text: String, color: Color) -> void:
+	if _toast_panel == null:
+		return
+	_toast_lbl.text = text
+	_toast_lbl.add_theme_color_override("font_color", color)
+	_toast_panel.visible = true
+	_toast_timer = 3.4
+
+
 func _build_styles() -> void:
 	_panel_style = StyleBoxTexture.new()
 	_panel_style.texture = AssetCatalog.get_ui_texture("ui_panel_frame")
@@ -96,8 +158,8 @@ func _build_styles() -> void:
 	_panel_style.texture_margin_right = 12
 	_panel_style.texture_margin_top = 12
 	_panel_style.texture_margin_bottom = 12
-	_panel_style.content_margin_left = 14
-	_panel_style.content_margin_right = 14
+	_panel_style.content_margin_left = 12
+	_panel_style.content_margin_right = 12
 	_panel_style.content_margin_top = 8
 	_panel_style.content_margin_bottom = 8
 
@@ -107,10 +169,10 @@ func _build_styles() -> void:
 	_btn_normal_style.texture_margin_right = 10
 	_btn_normal_style.texture_margin_top = 10
 	_btn_normal_style.texture_margin_bottom = 10
-	_btn_normal_style.content_margin_left = 10
-	_btn_normal_style.content_margin_right = 10
-	_btn_normal_style.content_margin_top = 6
-	_btn_normal_style.content_margin_bottom = 6
+	_btn_normal_style.content_margin_left = 9
+	_btn_normal_style.content_margin_right = 9
+	_btn_normal_style.content_margin_top = 5
+	_btn_normal_style.content_margin_bottom = 5
 
 	_btn_hover_style = StyleBoxTexture.new()
 	_btn_hover_style.texture = AssetCatalog.get_ui_texture("ui_button_hover")
@@ -118,19 +180,19 @@ func _build_styles() -> void:
 	_btn_hover_style.texture_margin_right = 10
 	_btn_hover_style.texture_margin_top = 10
 	_btn_hover_style.texture_margin_bottom = 10
-	_btn_hover_style.content_margin_left = 10
-	_btn_hover_style.content_margin_right = 10
-	_btn_hover_style.content_margin_top = 6
-	_btn_hover_style.content_margin_bottom = 6
+	_btn_hover_style.content_margin_left = 9
+	_btn_hover_style.content_margin_right = 9
+	_btn_hover_style.content_margin_top = 5
+	_btn_hover_style.content_margin_bottom = 5
 
 
-func _apply_button_style(btn: Button) -> void:
+func _apply_button_style(btn: Button, font_sz: int = 12) -> void:
 	btn.add_theme_stylebox_override("normal", _btn_normal_style)
 	btn.add_theme_stylebox_override("hover", _btn_hover_style)
 	btn.add_theme_stylebox_override("pressed", _btn_hover_style)
 	btn.add_theme_stylebox_override("focus", _btn_hover_style)
 	btn.add_theme_color_override("font_color", Color(0.93, 0.96, 1.0))
-	btn.add_theme_font_size_override("font_size", 13)
+	btn.add_theme_font_size_override("font_size", font_sz)
 
 
 func _build_marquee_layer() -> void:
@@ -151,23 +213,24 @@ func _on_draw_marquee() -> void:
 func _build_top_bar() -> void:
 	var top_container := MarginContainer.new()
 	top_container.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_container.add_theme_constant_override("margin_left", 14)
-	top_container.add_theme_constant_override("margin_right", 14)
-	top_container.add_theme_constant_override("margin_top", 10)
+	top_container.add_theme_constant_override("margin_left", 12)
+	top_container.add_theme_constant_override("margin_right", 12)
+	top_container.add_theme_constant_override("margin_top", 8)
 	top_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top_container)
 
 	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
 	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_container.add_child(hbox)
 
-	# Left resource bar (Wood, Scrap, Food, Supply, HQ Tier & Commander Slots)
+	# Left resource & HQ Tier bar
 	var res_panel := PanelContainer.new()
 	res_panel.add_theme_stylebox_override("panel", _panel_style)
 	hbox.add_child(res_panel)
 
 	var res_row := HBoxContainer.new()
-	res_row.add_theme_constant_override("separation", 16)
+	res_row.add_theme_constant_override("separation", 12)
 	res_panel.add_child(res_row)
 
 	_wood_lbl = _add_resource_chip(res_row, "icon_wood", "Wood", Color(0.87, 0.72, 0.45))
@@ -176,9 +239,15 @@ func _build_top_bar() -> void:
 	_supply_lbl = _add_resource_chip(res_row, "icon_supply", "Supply", Color(0.42, 0.76, 1.0))
 
 	_tier_lbl = Label.new()
-	_tier_lbl.add_theme_font_size_override("font_size", 14)
+	_tier_lbl.add_theme_font_size_override("font_size", 13)
 	_tier_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.42))
 	res_row.add_child(_tier_lbl)
+
+	_upgrade_btn = Button.new()
+	_upgrade_btn.text = "Upgrade HQ -> T2"
+	_apply_button_style(_upgrade_btn, 12)
+	_upgrade_btn.pressed.connect(func(): upgrade_hq_requested.emit())
+	res_row.add_child(_upgrade_btn)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -191,12 +260,12 @@ func _build_top_bar() -> void:
 	hbox.add_child(time_panel)
 
 	var time_row := HBoxContainer.new()
-	time_row.add_theme_constant_override("separation", 10)
+	time_row.add_theme_constant_override("separation", 8)
 	time_panel.add_child(time_row)
 
 	_phase_icon = TextureRect.new()
 	_phase_icon.texture = AssetCatalog.get_ui_texture("icon_wave")
-	_phase_icon.custom_minimum_size = Vector2(26, 26)
+	_phase_icon.custom_minimum_size = Vector2(24, 24)
 	_phase_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_phase_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	time_row.add_child(_phase_icon)
@@ -206,7 +275,7 @@ func _build_top_bar() -> void:
 	time_row.add_child(time_col)
 
 	_clock_lbl = Label.new()
-	_clock_lbl.add_theme_font_size_override("font_size", 14)
+	_clock_lbl.add_theme_font_size_override("font_size", 13)
 	_clock_lbl.add_theme_color_override("font_color", Color(0.96, 0.97, 1.0))
 	time_col.add_child(_clock_lbl)
 
@@ -216,26 +285,44 @@ func _build_top_bar() -> void:
 
 	var day_btn := Button.new()
 	day_btn.text = "Day/Night [T]"
-	_apply_button_style(day_btn)
+	_apply_button_style(day_btn, 12)
 	day_btn.pressed.connect(func(): toggle_day_night_requested.emit())
 	time_row.add_child(day_btn)
 
 
+func _build_toast_banner() -> void:
+	var wrap := CenterContainer.new()
+	wrap.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	wrap.offset_top = 60
+	wrap.offset_bottom = 98
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(wrap)
+
+	_toast_panel = PanelContainer.new()
+	_toast_panel.add_theme_stylebox_override("panel", _panel_style)
+	_toast_panel.visible = false
+	wrap.add_child(_toast_panel)
+
+	_toast_lbl = Label.new()
+	_toast_lbl.add_theme_font_size_override("font_size", 13)
+	_toast_panel.add_child(_toast_lbl)
+
+
 func _add_resource_chip(parent: HBoxContainer, icon_id: String, title: String, color: Color) -> Label:
 	var box := HBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", 5)
 	parent.add_child(box)
 
 	var icon := TextureRect.new()
 	icon.texture = AssetCatalog.get_ui_texture(icon_id)
-	icon.custom_minimum_size = Vector2(24, 24)
+	icon.custom_minimum_size = Vector2(22, 22)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	box.add_child(icon)
 
 	var lbl := Label.new()
 	lbl.text = "%s: 0" % title
-	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_font_size_override("font_size", 13)
 	lbl.add_theme_color_override("font_color", color)
 	box.add_child(lbl)
 	return lbl
@@ -244,32 +331,32 @@ func _add_resource_chip(parent: HBoxContainer, icon_id: String, title: String, c
 func _build_bottom_bar() -> void:
 	var bottom_wrap := MarginContainer.new()
 	bottom_wrap.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom_wrap.offset_top = -142
-	bottom_wrap.add_theme_constant_override("margin_left", 18)
-	bottom_wrap.add_theme_constant_override("margin_right", 18)
-	bottom_wrap.add_theme_constant_override("margin_bottom", 12)
+	bottom_wrap.offset_top = -152
+	bottom_wrap.add_theme_constant_override("margin_left", 16)
+	bottom_wrap.add_theme_constant_override("margin_right", 16)
+	bottom_wrap.add_theme_constant_override("margin_bottom", 10)
 	bottom_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bottom_wrap)
 
 	var center := HBoxContainer.new()
 	center.alignment = BoxContainer.ALIGNMENT_CENTER
-	center.add_theme_constant_override("separation", 14)
+	center.add_theme_constant_override("separation", 12)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_wrap.add_child(center)
 
-	# Selection Card (Portrait + Unit/Commander Info)
+	# Left: Selection Portrait & Stats Card
 	var sel_panel := PanelContainer.new()
-	sel_panel.custom_minimum_size = Vector2(450, 120)
+	sel_panel.custom_minimum_size = Vector2(465, 132)
 	sel_panel.add_theme_stylebox_override("panel", _panel_style)
 	center.add_child(sel_panel)
 
 	var sel_row := HBoxContainer.new()
-	sel_row.add_theme_constant_override("separation", 14)
+	sel_row.add_theme_constant_override("separation", 12)
 	sel_panel.add_child(sel_row)
 
 	_portrait_tex = TextureRect.new()
 	_portrait_tex.texture = AssetCatalog.get_ui_texture("portrait_hq")
-	_portrait_tex.custom_minimum_size = Vector2(92, 92)
+	_portrait_tex.custom_minimum_size = Vector2(96, 96)
 	_portrait_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sel_row.add_child(_portrait_tex)
@@ -280,7 +367,7 @@ func _build_bottom_bar() -> void:
 	sel_row.add_child(info_col)
 
 	_sel_name_lbl = Label.new()
-	_sel_name_lbl.add_theme_font_size_override("font_size", 17)
+	_sel_name_lbl.add_theme_font_size_override("font_size", 16)
 	_sel_name_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.55))
 	info_col.add_child(_sel_name_lbl)
 
@@ -290,8 +377,8 @@ func _build_bottom_bar() -> void:
 	info_col.add_child(_sel_role_lbl)
 
 	_sel_stats_lbl = Label.new()
-	_sel_stats_lbl.add_theme_font_size_override("font_size", 13)
-	_sel_stats_lbl.add_theme_color_override("font_color", Color(0.86, 0.92, 0.88))
+	_sel_stats_lbl.add_theme_font_size_override("font_size", 12)
+	_sel_stats_lbl.add_theme_color_override("font_color", Color(0.86, 0.94, 0.88))
 	info_col.add_child(_sel_stats_lbl)
 
 	_abilities_lbl = Label.new()
@@ -300,9 +387,9 @@ func _build_bottom_bar() -> void:
 	_abilities_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_col.add_child(_abilities_lbl)
 
-	# Command Card (Clean quick actions — no minimap!)
+	# Right: Contextual Command & Commander Ability Card (Zero minimap!)
 	var cmd_panel := PanelContainer.new()
-	cmd_panel.custom_minimum_size = Vector2(360, 120)
+	cmd_panel.custom_minimum_size = Vector2(510, 132)
 	cmd_panel.add_theme_stylebox_override("panel", _panel_style)
 	center.add_child(cmd_panel)
 
@@ -310,56 +397,302 @@ func _build_bottom_bar() -> void:
 	cmd_col.add_theme_constant_override("separation", 6)
 	cmd_panel.add_child(cmd_col)
 
-	var hint := Label.new()
-	hint.text = "LMB Drag: Select  |  RMB: Move  |  WASD / Q-E / Wheel: Camera"
-	hint.add_theme_font_size_override("font_size", 11)
-	hint.add_theme_color_override("font_color", Color(0.70, 0.78, 0.86))
-	cmd_col.add_child(hint)
+	# Contextual Row 1: Commander Active Abilities [Z][C][V] OR Jeep Unload [U]
+	_ability_row = HBoxContainer.new()
+	_ability_row.add_theme_constant_override("separation", 6)
+	cmd_col.add_child(_ability_row)
 
+	var keys := ["Z", "C", "V"]
+	for i in range(3):
+		var ab_btn := Button.new()
+		ab_btn.text = "[%s] Ability %d" % [keys[i], i + 1]
+		ab_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_apply_button_style(ab_btn, 12)
+		var idx := i
+		ab_btn.pressed.connect(func(): ability_triggered.emit(idx))
+		ab_btn.visible = false
+		_ability_row.add_child(ab_btn)
+		_ability_btns.append(ab_btn)
+
+	_unload_btn = Button.new()
+	_unload_btn.text = "Unload All Troops [U]"
+	_unload_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_button_style(_unload_btn, 12)
+	_unload_btn.pressed.connect(func(): unload_jeep_requested.emit())
+	_unload_btn.visible = false
+	_ability_row.add_child(_unload_btn)
+
+	# Row 2: Persistent Core Command Buttons (2 rows x 3 columns)
 	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 5)
 	cmd_col.add_child(grid)
+
+	var train_btn := Button.new()
+	train_btn.text = "Train Troops [B]"
+	train_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_button_style(train_btn, 12)
+	train_btn.pressed.connect(toggle_train_drawer)
+	grid.add_child(train_btn)
+
+	var recruit_btn := Button.new()
+	recruit_btn.text = "Recruit Cmd [R]"
+	recruit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_button_style(recruit_btn, 12)
+	recruit_btn.pressed.connect(toggle_recruit_drawer)
+	grid.add_child(recruit_btn)
 
 	_gate_btn = Button.new()
 	_gate_btn.text = "Open Gate [G]"
 	_gate_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_apply_button_style(_gate_btn)
+	_apply_button_style(_gate_btn, 12)
 	_gate_btn.pressed.connect(func(): toggle_gate_requested.emit())
 	grid.add_child(_gate_btn)
 
 	var stop_btn := Button.new()
 	stop_btn.text = "Halt Units [X]"
 	stop_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_apply_button_style(stop_btn)
+	_apply_button_style(stop_btn, 12)
 	stop_btn.pressed.connect(func(): stop_units_requested.emit())
 	grid.add_child(stop_btn)
 
 	var hq_btn := Button.new()
 	hq_btn.text = "Focus Base [Space]"
 	hq_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_apply_button_style(hq_btn)
+	_apply_button_style(hq_btn, 12)
 	hq_btn.pressed.connect(func(): center_hq_requested.emit())
 	grid.add_child(hq_btn)
 
 	var dbg_btn := Button.new()
 	dbg_btn.text = "Culling Stats [F3]"
 	dbg_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_apply_button_style(dbg_btn)
+	_apply_button_style(dbg_btn, 12)
 	dbg_btn.pressed.connect(toggle_debug_overlay)
 	grid.add_child(dbg_btn)
 
 
+func _build_train_drawer() -> void:
+	_train_drawer = PanelContainer.new()
+	_train_drawer.set_anchors_preset(Control.PRESET_CENTER)
+	_train_drawer.offset_left = -430
+	_train_drawer.offset_right = 430
+	_train_drawer.offset_top = -235
+	_train_drawer.offset_bottom = 170
+	_train_drawer.add_theme_stylebox_override("panel", _panel_style)
+	_train_drawer.visible = false
+	add_child(_train_drawer)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	_train_drawer.add_child(vbox)
+
+	var hdr := HBoxContainer.new()
+	vbox.add_child(hdr)
+
+	var title := Label.new()
+	title.text = "BARRACKS & MOTOR POOL — TRAIN 8 TROOP CLASSES + 5-SEAT ARMY JEEP"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	hdr.add_child(title)
+
+	var close_btn := Button.new()
+	close_btn.text = "Close [B]"
+	_apply_button_style(close_btn, 12)
+	close_btn.pressed.connect(toggle_train_drawer)
+	hdr.add_child(close_btn)
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(grid)
+
+	for def in GameState.TROOP_DEFS:
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", _panel_style)
+		grid.add_child(card)
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		card.add_child(row)
+
+		var tex := TextureRect.new()
+		tex.texture = AssetCatalog.get_ui_texture(def["portrait_id"])
+		tex.custom_minimum_size = Vector2(54, 54)
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(tex)
+
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 2)
+		row.add_child(col)
+
+		var n_lbl := Label.new()
+		n_lbl.text = def["name"]
+		n_lbl.add_theme_font_size_override("font_size", 13)
+		n_lbl.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+		col.add_child(n_lbl)
+
+		var c: Dictionary = def["cost"]
+		var c_lbl := Label.new()
+		c_lbl.text = "%dW • %dS • %dF • %d Sup" % [c["wood"], c["scrap"], c["food"], c["supply"]]
+		c_lbl.add_theme_font_size_override("font_size", 11)
+		c_lbl.add_theme_color_override("font_color", Color(0.75, 0.88, 0.78))
+		col.add_child(c_lbl)
+
+		var btn := Button.new()
+		var req: int = def["tier_req"]
+		btn.text = "Train" if req == 1 else "Train (T%d)" % req
+		_apply_button_style(btn, 11)
+		var tid: String = def["id"]
+		btn.pressed.connect(func(): train_troop_requested.emit(tid))
+		col.add_child(btn)
+		_troop_buttons.append({"btn": btn, "tier_req": req})
+
+	# 9th card: 5-Seat Army Jeep!
+	var jcard := PanelContainer.new()
+	jcard.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	jcard.add_theme_stylebox_override("panel", _panel_style)
+	grid.add_child(jcard)
+
+	var jrow := HBoxContainer.new()
+	jrow.add_theme_constant_override("separation", 8)
+	jcard.add_child(jrow)
+
+	var jtex := TextureRect.new()
+	jtex.texture = AssetCatalog.get_ui_texture("portrait_vehicle_army_jeep")
+	jtex.custom_minimum_size = Vector2(54, 54)
+	jtex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	jtex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	jrow.add_child(jtex)
+
+	var jcol := VBoxContainer.new()
+	jcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	jcol.add_theme_constant_override("separation", 2)
+	jrow.add_child(jcol)
+
+	var jn := Label.new()
+	jn.text = "5-Seat Army Jeep"
+	jn.add_theme_font_size_override("font_size", 13)
+	jn.add_theme_color_override("font_color", Color(0.50, 0.92, 1.0))
+	jcol.add_child(jn)
+
+	var jc := Label.new()
+	jc.text = "70W • 110S • 2 Sup (Carries 5!)"
+	jc.add_theme_font_size_override("font_size", 11)
+	jc.add_theme_color_override("font_color", Color(0.75, 0.88, 0.96))
+	jcol.add_child(jc)
+
+	var jbtn := Button.new()
+	jbtn.text = "Build Jeep"
+	_apply_button_style(jbtn, 11)
+	jbtn.pressed.connect(func(): build_jeep_requested.emit())
+	jcol.add_child(jbtn)
+
+
+func _build_recruit_drawer() -> void:
+	_recruit_drawer = PanelContainer.new()
+	_recruit_drawer.set_anchors_preset(Control.PRESET_CENTER)
+	_recruit_drawer.offset_left = -430
+	_recruit_drawer.offset_right = 430
+	_recruit_drawer.offset_top = -230
+	_recruit_drawer.offset_bottom = 175
+	_recruit_drawer.add_theme_stylebox_override("panel", _panel_style)
+	_recruit_drawer.visible = false
+	add_child(_recruit_drawer)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	_recruit_drawer.add_child(vbox)
+
+	var hdr := HBoxContainer.new()
+	vbox.add_child(hdr)
+
+	_recruit_title_lbl = Label.new()
+	_recruit_title_lbl.text = "RECRUIT COMMANDERS"
+	_recruit_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_recruit_title_lbl.add_theme_font_size_override("font_size", 15)
+	_recruit_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.42))
+	hdr.add_child(_recruit_title_lbl)
+
+	var close_btn := Button.new()
+	close_btn.text = "Close [R]"
+	_apply_button_style(close_btn, 12)
+	close_btn.pressed.connect(toggle_recruit_drawer)
+	hdr.add_child(close_btn)
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(grid)
+
+	for def in GameState.COMMANDER_DEFS:
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", _panel_style)
+		grid.add_child(card)
+
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 4)
+		card.add_child(cv)
+
+		var hrow := HBoxContainer.new()
+		hrow.add_theme_constant_override("separation", 8)
+		cv.add_child(hrow)
+
+		var tex := TextureRect.new()
+		tex.texture = AssetCatalog.get_ui_texture(def["portrait_id"])
+		tex.custom_minimum_size = Vector2(58, 58)
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hrow.add_child(tex)
+
+		var hcol := VBoxContainer.new()
+		hcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hrow.add_child(hcol)
+
+		var cn := Label.new()
+		cn.text = def["name"]
+		cn.add_theme_font_size_override("font_size", 13)
+		cn.add_theme_color_override("font_color", Color(1.0, 0.90, 0.52))
+		hcol.add_child(cn)
+
+		var cr := Label.new()
+		cr.text = def["role"]
+		cr.add_theme_font_size_override("font_size", 11)
+		cr.add_theme_color_override("font_color", Color(0.62, 0.84, 1.0))
+		hcol.add_child(cr)
+
+		var cc := Label.new()
+		cc.text = "90W • 110S • 80F • 2 Sup"
+		cc.add_theme_font_size_override("font_size", 11)
+		cc.add_theme_color_override("font_color", Color(0.76, 0.92, 0.78))
+		hcol.add_child(cc)
+
+		var btn := Button.new()
+		btn.text = "Recruit Commander"
+		_apply_button_style(btn, 12)
+		var cid: String = def["id"]
+		btn.pressed.connect(func(): recruit_commander_requested.emit(cid))
+		cv.add_child(btn)
+
+
 func _build_debug_overlay() -> void:
 	_debug_panel = PanelContainer.new()
-	_debug_panel.position = Vector2(14, 68)
+	_debug_panel.position = Vector2(12, 62)
 	_debug_panel.add_theme_stylebox_override("panel", _panel_style)
-	_debug_panel.visible = true # Visible by default in Milestone 1 so player can watch chunk culling live!
+	_debug_panel.visible = true
 	add_child(_debug_panel)
 
 	_debug_lbl = Label.new()
-	_debug_lbl.add_theme_font_size_override("font_size", 12)
+	_debug_lbl.add_theme_font_size_override("font_size", 11)
 	_debug_lbl.add_theme_color_override("font_color", Color(0.68, 0.96, 0.78))
 	_debug_lbl.text = "Infinite Open-World Culling Initializing..."
 	_debug_panel.add_child(_debug_lbl)
@@ -466,7 +799,7 @@ func _build_commander_picker() -> void:
 
 		var pick_btn := Button.new()
 		pick_btn.text = "Deploy Commander"
-		_apply_button_style(pick_btn)
+		_apply_button_style(pick_btn, 13)
 		var cid: String = def["id"]
 		pick_btn.pressed.connect(func():
 			_picker_overlay.visible = false
@@ -482,7 +815,26 @@ func _refresh_resources() -> void:
 	_scrap_lbl.text = "Scrap: %d" % GameState.scrap
 	_food_lbl.text = "Food: %d" % GameState.food
 	_supply_lbl.text = "Supply: %d/%d" % [GameState.supply_used, GameState.supply_max]
-	_tier_lbl.text = "HQ Tier %d  |  Cmd: %s" % [GameState.hq_tier, GameState.get_commander_limit_label()]
+	_tier_lbl.text = "HQ T%d | Cmd: %s" % [GameState.hq_tier, GameState.get_commander_limit_label()]
+
+	if _upgrade_btn != null:
+		if GameState.hq_tier == 1:
+			_upgrade_btn.text = "Upgrade HQ -> T2 (180W/160S)"
+			_upgrade_btn.disabled = false
+		elif GameState.hq_tier == 2:
+			_upgrade_btn.text = "Upgrade HQ -> T3 (Unlimited Cmd)"
+			_upgrade_btn.disabled = false
+		else:
+			_upgrade_btn.text = "HQ TIER 3 MAX (Cmd ∞)"
+			_upgrade_btn.disabled = true
+
+	if _recruit_title_lbl != null:
+		_recruit_title_lbl.text = "RECRUIT COMMANDERS — Slots: %s (Tier 3+ = UNLIMITED)" % GameState.get_commander_limit_label()
+
+	for tb in _troop_buttons:
+		var btn: Button = tb["btn"]
+		var req: int = tb["tier_req"]
+		btn.disabled = GameState.hq_tier < req
 
 
 func _refresh_clock(day_number: int, _hour: float, is_night: bool) -> void:
@@ -501,28 +853,82 @@ func _refresh_clock(day_number: int, _hour: float, is_night: bool) -> void:
 func _refresh_selection(entities: Array) -> void:
 	if _sel_name_lbl == null:
 		return
-	if entities.is_empty():
+	for b in _ability_btns:
+		b.visible = false
+	_unload_btn.visible = false
+
+	var valid: Array = []
+	for e in entities:
+		if is_instance_valid(e):
+			valid.append(e)
+
+	if valid.is_empty():
 		_portrait_tex.texture = AssetCatalog.get_ui_texture("portrait_hq")
-		_sel_name_lbl.text = "Frontier Command Settlement"
-		_sel_role_lbl.text = "Infinite Open World  •  No Minimap Mode"
-		_sel_stats_lbl.text = "Tier 1 Wooden Palisade  |  5-Seat Army Jeep Parked"
-		_abilities_lbl.text = "Drag-select your Commander & troops, then Right-Click to scout the open world!"
+		_sel_name_lbl.text = "Frontier Command Settlement (HQ Tier %d)" % GameState.hq_tier
+		_sel_role_lbl.text = "Infinite Open World  •  Ctrl+1..5 Control Groups"
+		_sel_stats_lbl.text = "Commanders: %s  |  Right-Click Jeep w/ Troops to Board!" % GameState.get_commander_limit_label()
+		_abilities_lbl.text = "Press [B] Train Troops, [R] Recruit Commanders, [G] South Gate, [T] Day/Night."
 		return
 
-	var lead: UnitEntity = entities[0] as UnitEntity
-	if lead == null:
+	var lead = valid[0]
+	if lead is VehicleEntity:
+		var jeep := lead as VehicleEntity
+		_portrait_tex.texture = AssetCatalog.get_ui_texture(jeep.portrait_id)
+		_sel_name_lbl.text = "%s (%d / %d Seated)" % [jeep.display_name, jeep.passengers.size(), VehicleEntity.MAX_SEATS]
+		_sel_role_lbl.text = jeep.role_label
+		_sel_stats_lbl.text = "HP: %d/%d   |   Speed: %.1f m/s   |   Night Headlights: AUTO" % [jeep.hp, jeep.max_hp, jeep.move_speed]
+		_abilities_lbl.text = "Right-Click anywhere to drive squad! Press [U] or click Unload All to deploy."
+		_unload_btn.visible = true
+		_unload_btn.disabled = jeep.passengers.is_empty()
+		_unload_btn.text = "Unload All Troops [U] (%d/%d)" % [jeep.passengers.size(), VehicleEntity.MAX_SEATS]
 		return
-	_portrait_tex.texture = AssetCatalog.get_ui_texture(lead.portrait_id)
-	if entities.size() == 1:
-		_sel_name_lbl.text = lead.display_name + (" (Lv.%d)" % lead.level if lead.is_commander else "")
-		_sel_role_lbl.text = lead.role_label
-		_sel_stats_lbl.text = "HP: %d/%d   |   DMG: %d   |   RNG: %.1fm   |   SPD: %.1f" % [lead.hp, lead.max_hp, lead.damage, lead.attack_range, lead.move_speed]
-		if lead.abilities.size() > 0:
-			_abilities_lbl.text = "Abilities: " + "  •  ".join(lead.abilities)
+
+	var unit := lead as UnitEntity
+	if unit == null:
+		return
+	_portrait_tex.texture = AssetCatalog.get_ui_texture(unit.portrait_id)
+	if valid.size() == 1:
+		if unit.is_commander:
+			_sel_name_lbl.text = "%s  (Lv.%d • XP %d/%d)" % [unit.display_name, unit.level, unit.xp, unit.xp_to_next]
 		else:
-			_abilities_lbl.text = "Right-Click ground to move out into the infinite open world."
+			_sel_name_lbl.text = unit.display_name
+		_sel_role_lbl.text = unit.role_label
+		_sel_stats_lbl.text = "HP: %d/%d  |  DMG: %d  |  RNG: %.1fm  |  SPD: %.1f" % [
+			unit.hp, unit.max_hp, unit.get_effective_damage(), unit.attack_range, unit.get_effective_speed()
+		]
+		if unit.is_commander and unit.ability_specs.size() > 0:
+			var keys := ["Z", "C", "V"]
+			for i in range(mini(3, unit.ability_specs.size())):
+				var spec: Dictionary = unit.ability_specs[i]
+				var cd := unit.ability_cooldowns[i]
+				_ability_btns[i].visible = true
+				_ability_btns[i].disabled = cd > 0.0
+				_ability_btns[i].tooltip_text = spec.get("desc", "")
+				if cd > 0.0:
+					_ability_btns[i].text = "[%s] %s (%.0fs)" % [keys[i], spec["name"], ceil(cd)]
+				else:
+					_ability_btns[i].text = "[%s] %s" % [keys[i], spec["name"]]
+			_abilities_lbl.text = "Click [Z]/[C]/[V] to trigger active abilities  |  RMB Jeep to board!"
+		else:
+			_abilities_lbl.text = "RMB Ground: Move  |  RMB Zombie: Focus Attack  |  RMB Jeep: Board Seat"
 	else:
-		_sel_name_lbl.text = "Squad Selected (%d Units)" % entities.size()
-		_sel_role_lbl.text = "Lead: %s" % lead.display_name
-		_sel_stats_lbl.text = "Ready for open-world expedition & base defense orders."
-		_abilities_lbl.text = "Right-Click anywhere to march in formation  |  Press [G] to open/close South Gate."
+		_sel_name_lbl.text = "Squad Selected (%d Units)" % valid.size()
+		_sel_role_lbl.text = "Lead: %s" % unit.display_name
+		_sel_stats_lbl.text = "Ctrl+1..5 to save group  |  RMB Army Jeep to board up to 5 troops!"
+		# If squad includes a Commander, still surface their 3 abilities!
+		var cmd: UnitEntity = null
+		for e in valid:
+			if e is UnitEntity and (e as UnitEntity).is_commander:
+				cmd = e as UnitEntity
+				break
+		if cmd != null and cmd.ability_specs.size() > 0:
+			var keys := ["Z", "C", "V"]
+			for i in range(mini(3, cmd.ability_specs.size())):
+				var spec: Dictionary = cmd.ability_specs[i]
+				var cd := cmd.ability_cooldowns[i]
+				_ability_btns[i].visible = true
+				_ability_btns[i].disabled = cd > 0.0
+				_ability_btns[i].text = ("[%s] %s (%.0fs)" % [keys[i], spec["name"], ceil(cd)]) if cd > 0.0 else ("[%s] %s" % [keys[i], spec["name"]])
+			_abilities_lbl.text = "Commander %s active skills ready ([Z]/[C]/[V])!" % cmd.display_name
+		else:
+			_abilities_lbl.text = "RMB Ground: Formation Move  |  RMB Zombie: Focus Fire  |  RMB Jeep: Board"
