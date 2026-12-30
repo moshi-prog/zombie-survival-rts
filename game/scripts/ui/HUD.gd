@@ -24,6 +24,7 @@ signal stop_units_requested()
 signal save_requested()
 signal load_requested()
 signal shake_toggle_requested()
+signal dof_toggle_requested()
 signal summon_horde_requested()
 signal restart_requested()
 
@@ -35,6 +36,7 @@ var _tier_lbl: Label
 var _upgrade_btn: Button
 var _mute_btn: Button
 var _shake_btn: Button
+var _dof_btn: Button
 var _clock_lbl: Label
 var _phase_lbl: Label
 var _phase_icon: TextureRect
@@ -192,6 +194,11 @@ func set_mute_state(muted: bool) -> void:
 func set_shake_state(enabled: bool) -> void:
 	if _shake_btn != null:
 		_shake_btn.text = "Shake: ON" if enabled else "Shake: OFF"
+
+
+func set_dof_state(enabled: bool) -> void:
+	if _dof_btn != null:
+		_dof_btn.text = "DoF: ON" if enabled else "DoF: OFF"
 
 
 func toggle_debug_overlay() -> void:
@@ -411,6 +418,12 @@ func _build_top_bar() -> void:
 	_apply_button_style(_shake_btn, 11)
 	_shake_btn.pressed.connect(func(): shake_toggle_requested.emit())
 	time_row.add_child(_shake_btn)
+
+	_dof_btn = Button.new()
+	_dof_btn.text = "DoF: ON"
+	_apply_button_style(_dof_btn, 11)
+	_dof_btn.pressed.connect(func(): dof_toggle_requested.emit())
+	time_row.add_child(_dof_btn)
 
 
 func _build_compass_bar() -> void:

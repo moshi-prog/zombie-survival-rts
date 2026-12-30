@@ -11,6 +11,7 @@ const SAVE_PATH := "user://savegame.json"
 var rts_camera: RTSCamera
 var world_manager: InfiniteWorldManager
 var day_night: DayNightController
+var cloud_system: CloudSystem
 var fort_manager: FortGridManager
 var zombie_director: ZombieDirector
 var hud: GameHUD
@@ -50,15 +51,22 @@ var _debug_accum: float = 0.0
 
 
 func _ready() -> void:
-	# 1. 3D RTS Camera
+	# 1. 3D RTS Camera (with Zoom-Synced Depth of Field & Trauma Shake)
 	rts_camera = RTSCamera.new()
 	rts_camera.name = "RTSCamera"
 	add_child(rts_camera)
 
-	# 2. Day / Night Atmosphere & Lighting
+	# 2. Day / Night Atmosphere, 4-Split Cascaded Shadows, SSAO & Glow
 	day_night = DayNightController.new()
 	day_night.name = "DayNightController"
 	add_child(day_night)
+
+	# 2b. GPU-Instanced Moving Low-Poly 3D Clouds + Atmospheric Wind Leaves / Fireflies
+	cloud_system = CloudSystem.new()
+	cloud_system.name = "CloudSystem"
+	add_child(cloud_system)
+	cloud_system.initialize(rts_camera)
+	day_night.set_cloud_system(cloud_system)
 
 	# 3. Infinite Procedural Open World with Frustum Culling & Resource Nodes
 	world_manager = InfiniteWorldManager.new()
@@ -135,6 +143,7 @@ func _ready() -> void:
 	hud.save_requested.connect(func(): save_game(SaveManager.MANUAL_SAVE_PATH))
 	hud.load_requested.connect(func(): load_game(SaveManager.MANUAL_SAVE_PATH))
 	hud.shake_toggle_requested.connect(func(): hud.set_shake_state(rts_camera.toggle_shake()))
+	hud.dof_toggle_requested.connect(func(): hud.set_dof_state(rts_camera.toggle_dof()))
 	hud.summon_horde_requested.connect(func(): zombie_director.spawn_night_horde_wave(maxi(GameState.day_number, 3), true))
 	hud.restart_requested.connect(func(): get_tree().reload_current_scene())
 
@@ -145,6 +154,7 @@ func _exit_tree() -> void:
 	UnitEntity.clear_static_caches()
 	WorldChunk.clear_static_caches()
 	VFXHelper.clear_static_caches()
+	AssetCatalog.clear_runtime_shaders()
 
 
 func _process(delta: float) -> void:
@@ -1209,7 +1219,12 @@ func _handle_cmdline_modes() -> void:
 			if FileAccess.file_exists(p):
 				DirAccess.remove_absolute(ap)
 
-		print("VERIFY_ALL_OK MODELS=%d UI=%d BUILDINGS=%d COMMANDERS=%s OVERLORD=true ATOMIC_BAK_RECOVERY=true SPATIAL_HASH=true" % [
+		assert(day_night.sun_light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "Cascaded 4-split shadows required")
+		assert(day_night._env.ssao_enabled == true, "SSAO must be enabled")
+		assert(cloud_system != null and cloud_system._cloud_mm != null, "CloudSystem MultiMesh must be initialized")
+		assert(rts_camera.dof_enabled == true, "Depth of Field must default ON")
+
+		print("VERIFY_ALL_OK MODELS=%d UI=%d BUILDINGS=%d COMMANDERS=%s OVERLORD=true ATOMIC_BAK_RECOVERY=true SPATIAL_HASH=true CSM=4SPLITS SSAO=true CLOUDS=true DOF=true" % [
 			report["model_count"], report["texture_count"],
 			fort_manager.buildings.size(), GameState.get_commander_limit_label()
 		])
@@ -1222,7 +1237,7 @@ func _run_final_visual_captures() -> void:
 	var out_dir := "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/4a9fed33-0858-4459-84cb-cd77a0089b1d/scratch"
 	DirAccess.make_dir_recursive_absolute(out_dir)
 
-	# 1. Expanded Tier 3 Empire Day Showcase: Tier 1 Wood + Auto-Connected Tier 2 Concrete Annex + All 3 Livestock Farms!
+	# 1. Expanded Tier 3 Empire Day Showcase: Flat-Shaded Faceted Terrain, Moving Cloud Shadows, Windy Trees, Cascaded Shadows, SSAO & DoF!
 	_on_starting_commander_chosen("forger")
 	hud.hide_picker()
 	GameState.add_resources(3000, 3000, 3000)
@@ -1253,25 +1268,31 @@ func _run_final_visual_captures() -> void:
 
 	rts_camera.target_position = Vector3(6.0, 0.0, 2.0)
 	rts_camera.global_position = Vector3(6.0, 0.0, 2.0)
-	rts_camera.target_zoom = 46.0
+	rts_camera.target_zoom = 44.0
 	_set_selected_entities([van])
-	for _i in range(8):
+	for _i in range(10):
 		await get_tree().process_frame
-	get_viewport().get_texture().get_image().save_png(out_dir + "/final_base_expansion_day.png")
+	get_viewport().get_texture().get_image().save_png(out_dir + "/visual_overhaul_day.png")
 
-	# 2. Capture Build Menu open (Tier 2 Concrete & Economy showcase)
-	hud.toggle_build_drawer()
-	for _i in range(5):
+	# 1b. Low-angle scenic view showing moving 3D low-poly clouds, horizon DoF, windy forest trees & faceted hills!
+	var prev_pitch_near := rts_camera.pitch_deg_near
+	var prev_pitch_far := rts_camera.pitch_deg_far
+	rts_camera.pitch_deg_near = -12.0
+	rts_camera.pitch_deg_far = -13.0
+	rts_camera.target_position = Vector3(20.0, 2.5, -6.0)
+	rts_camera.global_position = Vector3(20.0, 2.5, -6.0)
+	rts_camera.target_zoom = 32.0
+	for _i in range(10):
 		await get_tree().process_frame
-	get_viewport().get_texture().get_image().save_png(out_dir + "/final_build_menu.png")
-	hud.close_all_drawers()
+	get_viewport().get_texture().get_image().save_png(out_dir + "/visual_overhaul_clouds_horizon.png")
+	rts_camera.pitch_deg_near = prev_pitch_near
+	rts_camera.pitch_deg_far = prev_pitch_far
 
-	# 3. Dramatic Dark Night Siege with ZOMBIE OVERLORD COMMANDER, Breached Wall, Signal Flare, Watchtower Spotlights & Jeep Headlights!
+	# 2. Dramatic Dark Night Siege with ZOMBIE OVERLORD COMMANDER, Breached Wall, Signal Flare, Watchtower Spotlights & Jeep Headlights!
 	GameState.set_time_state(3, 22.5)
 	day_night._apply_lighting_for_hour(22.5)
 	_spawn_deployable(DeployableEntity.Kind.SIGNAL_FLARE, shp, Vector3(1.0, 0.0, 20.5))
 
-	# Spawn Zombie Overlord + Stitched Hulk + Bone Brute + Claw Mutant + Runners right outside South Gate!
 	var boss := _spawn_zombie_from_config({
 		"id": "cmd_zombie_overlord", "name": "Zombie Overlord", "role": "Undead Commander Boss",
 		"model_id": "cmd_zombie_overlord", "portrait_id": "portrait_cmd_zombie_overlord",
@@ -1295,12 +1316,10 @@ func _run_final_visual_captures() -> void:
 			"move_speed": 3.2, "attack_range": 2.4, "assault_target_pos": Vector3(0, 0, -5.5),
 		}, pair[1])
 
-	# Damage one South wooden wall tile so wall_wood_damaged.glb breach shows visibly!
 	var breach_wall := fort_manager.get_nearest_building(Vector3(-6.0, 0.0, 14.0), 3.0)
 	if breach_wall != null:
 		breach_wall.take_damage(230)
 
-	# Drive Jeep toward South Gate so its twin headlights illuminate the Overlord siege!
 	_vehicles[0].global_position = Vector3(4.5, 0.0, 8.8)
 	_vehicles[0].rotation_degrees.y = 195.0
 
@@ -1309,7 +1328,7 @@ func _run_final_visual_captures() -> void:
 	rts_camera.target_zoom = 38.0
 	for _i in range(10):
 		await get_tree().process_frame
-	get_viewport().get_texture().get_image().save_png(out_dir + "/final_night_overlord_siege.png")
+	get_viewport().get_texture().get_image().save_png(out_dir + "/visual_overhaul_night.png")
 
 	print("FINAL_VISUAL_CAPTURES_SAVED_OK")
 	get_tree().quit(0)

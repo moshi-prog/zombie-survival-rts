@@ -14,11 +14,14 @@ class_name RTSCamera
 @export var pitch_deg_far: float = -58.0
 @export var smoothing: float = 11.0
 
+const DOF_SHADER_PATH := "res://shaders/tilt_shift_dof.gdshader"
+
 # Trauma screen shake (runs on real-time usec so hit-stop never freezes shake off-center!)
 @export_range(0.2, 5.0) var shake_decay: float = 1.8
 @export var shake_max_offset: float = 0.85
 @export var shake_strength: float = 0.85 # Accessibility: toggleable 0.0 / 0.85
 var shake_enabled: bool = true
+var dof_enabled: bool = true
 
 var target_position: Vector3 = Vector3(0.0, 0.0, 4.0)
 var target_yaw: float = deg_to_rad(32.0)
@@ -30,6 +33,9 @@ var _middle_dragging: bool = false
 var _last_mouse_pos: Vector2 = Vector2.ZERO
 var _camera: Camera3D
 var _pivot: Node3D
+var _cam_attrs: CameraAttributesPractical
+var _dof_quad: MeshInstance3D
+var _dof_mat: ShaderMaterial
 
 # Trauma & Hit-stop single owner state
 var _trauma: float = 0.0
@@ -50,7 +56,36 @@ func _ready() -> void:
 	_camera.near = 0.5
 	_camera.far = 240.0
 	_camera.current = true
+
+	# Native Godot CameraAttributesPractical (automatic bokeh on Forward+/Mobile; GL Compatibility uses our WebGL2 DoF shader below!)
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+		_cam_attrs = CameraAttributesPractical.new()
+		_cam_attrs.dof_blur_far_enabled = true
+		_cam_attrs.dof_blur_far_distance = 52.0
+		_cam_attrs.dof_blur_far_transition = 28.0
+		_cam_attrs.dof_blur_near_enabled = true
+		_cam_attrs.dof_blur_near_distance = 16.0
+		_cam_attrs.dof_blur_near_transition = 10.0
+		_cam_attrs.dof_blur_amount = 0.14
+		_camera.attributes = _cam_attrs
 	_pivot.add_child(_camera)
+
+	# WebGL2 / GL Compatibility full-screen Depth of Field + Miniature Tilt-Shift post-process quad
+	var dof_shader := load(DOF_SHADER_PATH) as Shader
+	if dof_shader != null:
+		_dof_mat = ShaderMaterial.new()
+		_dof_mat.shader = dof_shader
+		var qm := QuadMesh.new()
+		qm.size = Vector2(2.0, 2.0)
+		qm.flip_faces = true
+		_dof_quad = MeshInstance3D.new()
+		_dof_quad.name = "DoFPostQuad"
+		_dof_quad.mesh = qm
+		_dof_quad.material_override = _dof_mat
+		_dof_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_dof_quad.extra_cull_margin = 16384.0
+		_dof_quad.position = Vector3(0.0, 0.0, -1.2)
+		_camera.add_child(_dof_quad)
 
 	global_position = target_position
 	_apply_rig_transform()
@@ -99,6 +134,18 @@ func toggle_shake() -> bool:
 	return shake_enabled
 
 
+func toggle_dof() -> bool:
+	dof_enabled = not dof_enabled
+	if _cam_attrs != null:
+		_cam_attrs.dof_blur_far_enabled = dof_enabled
+		_cam_attrs.dof_blur_near_enabled = dof_enabled
+	if _dof_quad != null:
+		_dof_quad.visible = dof_enabled
+	if _dof_mat != null:
+		_dof_mat.set_shader_parameter("dof_enabled", 1.0 if dof_enabled else 0.0)
+	return dof_enabled
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -115,6 +162,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_last_mouse_pos = mm.position
 		if Input.is_key_pressed(KEY_ALT):
 			target_yaw -= delta_px.x * 0.006
+			pitch_deg_near = clampf(pitch_deg_near - delta_px.y * 0.14, -60.0, -14.0)
+			pitch_deg_far = clampf(pitch_deg_far - delta_px.y * 0.14, -66.0, -18.0)
 		else:
 			var scale_factor := _current_zoom * 0.0022
 			var right := global_transform.basis.x
@@ -181,6 +230,18 @@ func _apply_rig_transform() -> void:
 		shake_offset = Vector3(sin(_shake_t * 1.7) * mag, sin(_shake_t * 2.3) * mag * 0.7, 0.0)
 
 	_camera.position = Vector3(0.0, 0.0, _current_zoom) + shake_offset
+
+	# Keep Depth of Field razor-sharp on the player's battlefield focal plane at every zoom level
+	if _cam_attrs != null:
+		_cam_attrs.dof_blur_far_distance = _current_zoom * 1.48
+		_cam_attrs.dof_blur_far_transition = _current_zoom * 0.85
+		_cam_attrs.dof_blur_near_distance = maxf(4.0, _current_zoom * 0.52)
+		_cam_attrs.dof_blur_near_transition = maxf(3.0, _current_zoom * 0.28)
+	if _dof_mat != null:
+		_dof_mat.set_shader_parameter("focus_distance", _current_zoom)
+		_dof_mat.set_shader_parameter("focus_range", _current_zoom * 0.36)
+		_dof_mat.set_shader_parameter("far_blur_range", _current_zoom * 0.90)
+		_dof_mat.set_shader_parameter("near_blur_range", _current_zoom * 0.34)
 
 
 func screen_to_ground(screen_pos: Vector2, ground_y: float = 0.0) -> Dictionary:

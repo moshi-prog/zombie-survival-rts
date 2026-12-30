@@ -161,10 +161,18 @@ const UI_TEXTURES: Dictionary = {
 
 const ANIMATOR_SCRIPT_PATH := "res://assets/models_3d/scripts/voxel_unit_animator.gd"
 
+const FLAT_PROP_SHADER_PATH := "res://shaders/flat_shaded_prop.gdshader"
+const WIND_TREE_SHADER_PATH := "res://shaders/wind_tree.gdshader"
+const TREE_MODEL_IDS: PackedStringArray = ["prop_overgrown_tree", "prop_dead_tree"]
+
 var _scene_cache: Dictionary = {}
 var _tex_cache: Dictionary = {}
 var _mesh_cache: Dictionary = {}
 var _animator_script: Script = null
+var _flat_prop_shader: Shader = null
+var _wind_tree_shader: Shader = null
+var _flat_mat_cache: Dictionary = {}
+var _wind_tree_mat: ShaderMaterial = null
 
 
 func get_model_scene(id: String) -> PackedScene:
@@ -189,8 +197,24 @@ func instantiate_model(id: String, max_view_distance: float = 150.0, cast_shadow
 	var inst := scene.instantiate() as Node3D
 	if inst == null:
 		return null
-	_configure_meshes_recursive(inst, max_view_distance, cast_shadows)
+	var is_tree := TREE_MODEL_IDS.has(id)
+	_configure_meshes_recursive(inst, max_view_distance, cast_shadows, is_tree)
 	return inst
+
+
+func update_cloud_shadow_strength(strength: float) -> void:
+	if _wind_tree_mat != null:
+		_wind_tree_mat.set_shader_parameter("cloud_shadow_strength", strength * 0.88)
+	for mat in _flat_mat_cache.values():
+		if mat is ShaderMaterial:
+			(mat as ShaderMaterial).set_shader_parameter("cloud_shadow_strength", strength * 0.72)
+
+
+func clear_runtime_shaders() -> void:
+	_flat_mat_cache.clear()
+	_wind_tree_mat = null
+	_flat_prop_shader = null
+	_wind_tree_shader = null
 
 
 func get_first_mesh(id: String) -> Mesh:
@@ -247,15 +271,65 @@ func verify_all_registered_assets() -> Dictionary:
 	}
 
 
-func _configure_meshes_recursive(node: Node, max_dist: float, cast_shadows: bool) -> void:
+func _get_wind_tree_material() -> ShaderMaterial:
+	if _wind_tree_mat != null:
+		return _wind_tree_mat
+	if _wind_tree_shader == null:
+		_wind_tree_shader = load(WIND_TREE_SHADER_PATH) as Shader
+	if _wind_tree_shader == null:
+		return null
+	_wind_tree_mat = ShaderMaterial.new()
+	_wind_tree_mat.shader = _wind_tree_shader
+	return _wind_tree_mat
+
+
+func _get_flat_prop_material(src: StandardMaterial3D) -> ShaderMaterial:
+	if _flat_prop_shader == null:
+		_flat_prop_shader = load(FLAT_PROP_SHADER_PATH) as Shader
+	if _flat_prop_shader == null:
+		return null
+	var r_key := int(round(src.roughness * 20.0))
+	var m_key := int(round(src.metallic * 20.0))
+	var c_key := src.albedo_color.to_html(false)
+	var v_key := 1 if src.vertex_color_use_as_albedo else 0
+	var key := "%d_%d_%s_%d" % [r_key, m_key, c_key, v_key]
+	if _flat_mat_cache.has(key):
+		return _flat_mat_cache[key] as ShaderMaterial
+	var smat := ShaderMaterial.new()
+	smat.shader = _flat_prop_shader
+	smat.set_shader_parameter("albedo_tint", src.albedo_color)
+	smat.set_shader_parameter("roughness_val", clampf(src.roughness, 0.25, 0.96))
+	smat.set_shader_parameter("metallic_val", src.metallic)
+	smat.set_shader_parameter("specular_val", 0.22 if src.metallic > 0.2 else 0.14)
+	smat.set_shader_parameter("use_vertex_color", src.vertex_color_use_as_albedo)
+	_flat_mat_cache[key] = smat
+	return smat
+
+
+func _configure_meshes_recursive(node: Node, max_dist: float, cast_shadows: bool, is_tree: bool = false) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if max_dist > 0.0:
 			mi.visibility_range_end = max_dist
 			mi.visibility_range_end_margin = 10.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mi.mesh != null:
+			if is_tree:
+				var wmat := _get_wind_tree_material()
+				if wmat != null:
+					mi.material_override = wmat
+			else:
+				for s in range(mi.mesh.get_surface_count()):
+					var mat := mi.get_active_material(s)
+					if mat is StandardMaterial3D:
+						var sm := mat as StandardMaterial3D
+						# Preserve emissive glows (torches, eyes, fire station windows) & textured/transparent glass untouched
+						if not sm.emission_enabled and sm.albedo_texture == null and sm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+							var fmat := _get_flat_prop_material(sm)
+							if fmat != null:
+								mi.set_surface_override_material(s, fmat)
 	for child in node.get_children():
-		_configure_meshes_recursive(child, max_dist, cast_shadows)
+		_configure_meshes_recursive(child, max_dist, cast_shadows, is_tree)
 
 
 func _find_first_mesh_recursive(node: Node) -> Mesh:
