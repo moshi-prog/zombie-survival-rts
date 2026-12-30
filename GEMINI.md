@@ -62,3 +62,14 @@ Because cloud conversations run in separate VMs, GitHub (`moshi-prog/zombie-surv
 - **Asset Integration:** Godot project lives in `game/`. Keep raw assets in top-level `assets/` (and wire them via synced read-only import/copy step or symlink documented in `instructions/GAME_STATUS.md`, never mutating files inside `assets/`).
 - **Verification:** Game Agent validates every Godot milestone headlessly (`godot --headless --path game ...`) and verifies clean Web release export before pushing.
 - **Documentation Continuity:** Whenever major systems, art specs, or milestones change, update `instructions/GAME_STATUS.md` (and `instructions/GAME_DESIGN.md` / `instructions/ASSET_GUIDE.md` if applicable) before pushing.
+
+---
+
+## 5. Installed Game-Development Skills (`.agents/skills/`)
+
+Curated from `gamedev-skills/awesome-gamedev-agent-skills` specifically for this **Godot `4.8` 3D Infinite Open-World Zombie Survival RTS**:
+- **Godot 4 Core:** `godot-3d-essentials`, `godot-gdscript`, `godot-ui-control`, `godot-gdscript-headless-testing`
+- **RTS & Open-World Disciplines:** `game-feel`, `game-ai`, `performance-optimization`, `procedural-gen`, `save-systems`
+- **Genre:** `survival-crafting`
+
+For any Godot / gameplay / AI / feel / save / performance task, consult the relevant skill in `.agents/skills/` (also installed in Antigravity's skills library) and follow its verification checks before pushing.

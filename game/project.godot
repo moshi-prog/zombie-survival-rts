@@ -15,6 +15,7 @@ boot_splash/bg_color=Color(0.08, 0.09, 0.11, 1)
 AssetCatalog="*res://scripts/autoload/AssetCatalog.gd"
 GameState="*res://scripts/autoload/GameState.gd"
 AudioSFX="*res://scripts/autoload/AudioSFX.gd"
+SaveManager="*res://scripts/autoload/SaveManager.gd"
 
 [display]
 

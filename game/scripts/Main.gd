@@ -24,6 +24,8 @@ var _player_units: Array[UnitEntity] = []
 var _zombie_units: Array[UnitEntity] = []
 var _vehicles: Array[VehicleEntity] = []
 var _selected_entities: Array = [] # UnitEntity, VehicleEntity, or BuildingEntity
+var _spatial_hash: SpatialHash = SpatialHash.new(3.5)
+var _last_autosaved_night: int = 0
 
 # Control Groups 1..5
 var _control_groups: Dictionary = {}
@@ -94,6 +96,14 @@ func _ready() -> void:
 	zombie_director.name = "ZombieDirector"
 	add_child(zombie_director)
 	zombie_director.initialize(fort_manager, _spawn_zombie_from_config, _get_zombie_units)
+	zombie_director.boss_spawned.connect(func(_b):
+		rts_camera.add_trauma(0.75)
+		rts_camera.trigger_hit_stop(0.06, 0.08)
+	)
+	zombie_director.boss_defeated.connect(func(_b):
+		rts_camera.add_trauma(0.85)
+		rts_camera.trigger_hit_stop(0.09, 0.06)
+	)
 
 	# 7. Starter Troops, Interactive 5-Seat Army Jeep & Ambient Roaming Zombies
 	_spawn_starter_troops()
@@ -122,21 +132,36 @@ func _ready() -> void:
 	hud.toggle_day_night_requested.connect(_on_toggle_day_night)
 	hud.center_hq_requested.connect(_focus_primary_hq)
 	hud.stop_units_requested.connect(_on_stop_selected)
-	hud.save_requested.connect(save_game)
-	hud.load_requested.connect(load_game)
+	hud.save_requested.connect(func(): save_game(SaveManager.MANUAL_SAVE_PATH))
+	hud.load_requested.connect(func(): load_game(SaveManager.MANUAL_SAVE_PATH))
+	hud.shake_toggle_requested.connect(func(): hud.set_shake_state(rts_camera.toggle_shake()))
 	hud.summon_horde_requested.connect(func(): zombie_director.spawn_night_horde_wave(maxi(GameState.day_number, 3), true))
 	hud.restart_requested.connect(func(): get_tree().reload_current_scene())
 
 	_handle_cmdline_modes()
 
 
+func _exit_tree() -> void:
+	UnitEntity.clear_static_caches()
+	WorldChunk.clear_static_caches()
+	VFXHelper.clear_static_caches()
+
+
 func _process(delta: float) -> void:
+	# Rebuild O(1) SpatialHash once per frame for smooth squad/horde boid separation
+	_spatial_hash.rebuild(_player_units, _zombie_units)
+
 	if Input.is_action_just_pressed("toggle_debug"):
 		hud.toggle_debug_overlay()
 	if Input.is_action_just_pressed("toggle_gate"):
 		_on_toggle_gate()
 	if Input.is_action_just_pressed("toggle_time_skip"):
 		_on_toggle_day_night()
+
+	# Safe-boundary Dawn Autosave (dedicated autosave slot, never clobbers [F5] manual save!)
+	if GameState.nights_survived > _last_autosaved_night and not GameState.is_night:
+		_last_autosaved_night = GameState.nights_survived
+		save_game(SaveManager.AUTOSAVE_PATH, true)
 
 	# Check Dawn Victory after surviving 5 nights!
 	if not GameState.victory_reached and GameState.nights_survived >= 5:
@@ -461,7 +486,7 @@ func _spawn_commander(commander_id: String, pos: Vector3) -> UnitEntity:
 	cfg["team"] = UnitEntity.Team.PLAYER
 	cfg["is_commander"] = true
 	cmd.setup(cfg)
-	cmd.bind_combat_context(_vfx_root, _get_player_units, _get_zombie_units, fort_manager, world_manager)
+	cmd.bind_combat_context(_vfx_root, _get_player_units, _get_zombie_units, fort_manager, world_manager, _spatial_hash)
 	cmd.died.connect(_on_unit_died)
 	cmd.set_night_light_factor(day_night.get_night_factor())
 	_player_units.push_front(cmd)
@@ -514,7 +539,7 @@ func _spawn_player_troop(troop_id: String, pos: Vector3) -> UnitEntity:
 	var cfg := def.duplicate(true)
 	cfg["team"] = UnitEntity.Team.PLAYER
 	u.setup(cfg)
-	u.bind_combat_context(_vfx_root, _get_player_units, _get_zombie_units, fort_manager, world_manager)
+	u.bind_combat_context(_vfx_root, _get_player_units, _get_zombie_units, fort_manager, world_manager, _spatial_hash)
 	u.died.connect(_on_unit_died)
 	_player_units.append(u)
 	return u
@@ -525,7 +550,7 @@ func _spawn_zombie_from_config(cfg: Dictionary, pos: Vector3) -> UnitEntity:
 	z.position = Vector3(pos.x, 0.0, pos.z)
 	_units_root.add_child(z)
 	z.setup(cfg)
-	z.bind_combat_context(_vfx_root, _get_zombie_units, _get_player_units, fort_manager, world_manager)
+	z.bind_combat_context(_vfx_root, _get_zombie_units, _get_player_units, fort_manager, world_manager, _spatial_hash)
 	z.died.connect(_on_unit_died)
 	_zombie_units.append(z)
 	return z
@@ -633,6 +658,9 @@ func _on_trigger_commander_ability(idx: int) -> void:
 			var col := Color(1.0, 0.48, 0.14, 0.95) if ab_id == "hammer_slam" else Color(0.45, 0.80, 1.0, 0.95)
 			var hits := _damage_zombies_in_radius(origin, rad, dmg, cmd, 3.2)
 			VFXHelper.spawn_ring_burst(_vfx_root, origin, rad, col, 0.5)
+			rts_camera.add_trauma(0.48)
+			if hits > 0:
+				rts_camera.trigger_hit_stop(0.045, 0.08)
 			AudioSFX.play("explosion")
 			GameState.notify("%s used %s (%d hit)!" % [cmd.display_name, spec["name"], hits], col)
 		"hold_the_line":
@@ -993,9 +1021,9 @@ func _on_night_factor_changed(factor: float) -> void:
 			v.set_night_light_factor(factor)
 
 
-# --- Delta Save / Load System ([F5] Save, [F9] Load) ---
+# --- Atomic Crash-Safe Delta Save / Load System ([F5] Save, [F9] Load, Dawn Autosave) ---
 
-func save_game() -> bool:
+func save_game(path: String = SaveManager.MANUAL_SAVE_PATH, silent: bool = false) -> bool:
 	var units_data: Array = []
 	for u in _player_units:
 		if is_instance_valid(u) and not u.is_dead and not u.is_seated:
@@ -1010,7 +1038,7 @@ func save_game() -> bool:
 			jeeps_data.append({"px": v.global_position.x, "pz": v.global_position.z, "yaw": v.rotation_degrees.y, "hp": v.hp})
 
 	var payload := {
-		"seed": GameState.world_seed,
+		"seed": str(GameState.world_seed), # Stored as String per save-systems skill (prevents JSON 53-bit float loss)
 		"wood": GameState.wood, "scrap": GameState.scrap, "food": GameState.food,
 		"supply_max": GameState.supply_max, "hq_tier": GameState.hq_tier,
 		"day": GameState.day_number, "hour": GameState.time_of_day,
@@ -1020,30 +1048,27 @@ func save_game() -> bool:
 		"units": units_data,
 		"jeeps": jeeps_data,
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f == null:
-		GameState.notify("Failed to write save file!", Color(1.0, 0.4, 0.4))
+	var err := SaveManager.save_atomic(path, payload)
+	if err != OK:
+		GameState.notify("Failed to write save file (err %d)!" % err, Color(1.0, 0.4, 0.4))
 		return false
-	f.store_string(JSON.stringify(payload))
-	f.close()
-	AudioSFX.play("ui_click")
-	GameState.notify("World Saved [F5]! (%d structures, %d units)" % [payload["buildings"].size(), units_data.size()], Color(0.55, 0.96, 0.72))
+	if not silent:
+		AudioSFX.play("ui_click")
+		GameState.notify("World Saved [F5]! (%d structures, %d units • atomic .bak protected)" % [payload["buildings"].size(), units_data.size()], Color(0.55, 0.96, 0.72))
+	else:
+		GameState.notify("Dawn Autosave complete (%d structures)" % payload["buildings"].size(), Color(0.65, 0.90, 0.80))
 	return true
 
 
-func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+func load_game(path: String = SaveManager.MANUAL_SAVE_PATH) -> bool:
+	var data := SaveManager.load_safe(path)
+	if data.is_empty() and path == SaveManager.MANUAL_SAVE_PATH:
+		data = SaveManager.load_safe(SaveManager.AUTOSAVE_PATH)
+	if data.is_empty():
 		GameState.notify("No saved world found yet — press [F5] to save first!", Color(1.0, 0.78, 0.42))
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
-		return false
-	var parsed = JSON.parse_string(f.get_as_text())
-	f.close()
-	if not (parsed is Dictionary):
-		return false
-	var data: Dictionary = parsed
 
+	GameState.world_seed = int(str(data.get("seed", str(GameState.world_seed))))
 	GameState.wood = int(data.get("wood", 400))
 	GameState.scrap = int(data.get("scrap", 300))
 	GameState.food = int(data.get("food", 240))
@@ -1145,6 +1170,17 @@ func _handle_cmdline_modes() -> void:
 		var pig := fort_manager.place_structure("farm_pig", Vector2i(-7, 1), 0.0)
 		assert(ranch != null and pig != null)
 
+		# Verify game-ai skill: SpatialHash O(1) boid separation on overlapping units
+		_spatial_hash.rebuild(_player_units, _zombie_units)
+		var sep_test := _spatial_hash.compute_separation(_player_units[0], 5.0)
+		assert(sep_test.length_squared() > 0.0)
+
+		# Verify game-feel skill: trauma shake + hit-stop clean restore
+		rts_camera.add_trauma(0.6)
+		rts_camera.trigger_hit_stop(0.05, 0.1)
+		rts_camera._restore_hitstop()
+		assert(is_equal_approx(Engine.time_scale, 1.0))
+
 		# Verify M2: 5-Seat Army Jeep boarding
 		var jeep := _vehicles[0]
 		var boarded := 0
@@ -1158,13 +1194,22 @@ func _handle_cmdline_modes() -> void:
 		zombie_director.spawn_night_horde_wave(3, true, PI * 0.5)
 		assert(GameState.active_boss != null)
 
-		# Verify M3/M5: Delta Save / Load round-trip
-		assert(save_game())
+		# Verify save-systems skill: Atomic Save -> Second Save (.bak created) -> Corrupt Primary -> Fallback to .bak!
+		var test_path := "user://verify_atomic_save.json"
+		assert(save_game(test_path, true))
 		var saved_count := fort_manager.buildings.size()
-		assert(load_game())
+		assert(save_game(test_path, true)) # First save is now safely rotated into .bak!
+		var corrupt := FileAccess.open(test_path, FileAccess.WRITE)
+		corrupt.store_string("{\"version\": 1, \"corrupt")
+		corrupt.close()
+		assert(load_game(test_path)) # Must recover seamlessly from .bak!
 		assert(fort_manager.buildings.size() == saved_count)
+		for p in [test_path, test_path + ".bak", test_path + ".tmp"]:
+			var ap := ProjectSettings.globalize_path(p)
+			if FileAccess.file_exists(p):
+				DirAccess.remove_absolute(ap)
 
-		print("VERIFY_ALL_OK MODELS=%d UI=%d BUILDINGS=%d COMMANDERS=%s OVERLORD_SPAWNED=true SAVE_LOAD_OK=true" % [
+		print("VERIFY_ALL_OK MODELS=%d UI=%d BUILDINGS=%d COMMANDERS=%s OVERLORD=true ATOMIC_BAK_RECOVERY=true SPATIAL_HASH=true" % [
 			report["model_count"], report["texture_count"],
 			fort_manager.buildings.size(), GameState.get_commander_limit_label()
 		])

@@ -83,11 +83,20 @@ var _get_allies_cb: Callable
 var _get_enemies_cb: Callable
 var _fort_manager: FortGridManager = null
 var _world_manager: InfiniteWorldManager = null
+var _spatial_hash: SpatialHash = null
+var _recoil_tween: Tween = null
 
 static var _ring_mesh: TorusMesh = null
 static var _ring_mat_player: StandardMaterial3D = null
 static var _ring_mat_cmd: StandardMaterial3D = null
 static var _ring_mat_boss: StandardMaterial3D = null
+
+
+static func clear_static_caches() -> void:
+	_ring_mesh = null
+	_ring_mat_player = null
+	_ring_mat_cmd = null
+	_ring_mat_boss = null
 
 
 static func _ensure_ring_resources() -> void:
@@ -195,12 +204,13 @@ func setup(config: Dictionary) -> void:
 	patrol_anchor = global_position
 
 
-func bind_combat_context(vfx_root: Node3D, get_allies: Callable, get_enemies: Callable, fort_mgr: FortGridManager = null, world_mgr: InfiniteWorldManager = null) -> void:
+func bind_combat_context(vfx_root: Node3D, get_allies: Callable, get_enemies: Callable, fort_mgr: FortGridManager = null, world_mgr: InfiniteWorldManager = null, spatial_hash: SpatialHash = null) -> void:
 	_vfx_root = vfx_root
 	_get_allies_cb = get_allies
 	_get_enemies_cb = get_enemies
 	_fort_manager = fort_mgr
 	_world_manager = world_mgr
+	_spatial_hash = spatial_hash
 
 
 func set_selected(sel: bool) -> void:
@@ -338,6 +348,10 @@ func take_damage(raw_amount: int, attacker: UnitEntity = null) -> void:
 		return
 	var actual := maxi(1, int(round(float(raw_amount) * _armor_mult)))
 	hp -= actual
+	_pop_hit_recoil()
+	if _vfx_root != null and (actual >= 30 or is_boss or is_commander):
+		var pop_col := Color(1.0, 0.36, 0.30) if team == Team.PLAYER else Color(1.0, 0.90, 0.38)
+		VFXHelper.spawn_floating_text(_vfx_root, global_position, "-%d" % actual, pop_col, 38 if actual >= 60 else 30)
 	if team == Team.ZOMBIE and attack_target == null and attacker != null and is_instance_valid(attacker) and not attacker.is_dead:
 		attack_target = attacker
 	if hp <= 0:
@@ -348,6 +362,17 @@ func take_damage(raw_amount: int, attacker: UnitEntity = null) -> void:
 		if _vfx_root != null:
 			VFXHelper.spawn_ring_burst(_vfx_root, global_position, 3.6 if is_boss else 2.2, Color(0.85, 0.22, 0.22, 0.8), 0.4)
 		queue_free()
+
+
+func _pop_hit_recoil() -> void:
+	if _model_root == null or not is_instance_valid(_model_root) or not _on_screen:
+		return
+	if _recoil_tween != null and _recoil_tween.is_valid():
+		_recoil_tween.kill()
+	_model_root.scale = Vector3(1.16, 0.84, 1.16)
+	_recoil_tween = _model_root.create_tween()
+	_recoil_tween.set_ignore_time_scale(true)
+	_recoil_tween.tween_property(_model_root, "scale", Vector3.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func gain_xp(amount: int) -> void:
@@ -365,6 +390,7 @@ func gain_xp(amount: int) -> void:
 		AudioSFX.play("level_up")
 		if _vfx_root != null:
 			VFXHelper.spawn_ring_burst(_vfx_root, global_position, 5.2, Color(1.0, 0.86, 0.25, 0.95), 0.65)
+			VFXHelper.spawn_floating_text(_vfx_root, global_position, "LEVEL %d!" % level, Color(1.0, 0.90, 0.30), 42)
 		GameState.notify("%s reached Level %d! (+65 HP, +8 DMG)" % [display_name, level], Color(1.0, 0.88, 0.35))
 
 
@@ -535,8 +561,12 @@ func _tick_worker_harvest(delta: float) -> void:
 		if global_position.distance_to(drop_pos) <= 5.2:
 			if carrying_kind == int(ResourceNode.Kind.WOOD):
 				GameState.add_resources(carrying_amount, 0, 0)
+				if _vfx_root != null:
+					VFXHelper.spawn_floating_text(_vfx_root, global_position, "+%d Wood" % carrying_amount, Color(0.88, 0.74, 0.45), 32)
 			else:
 				GameState.add_resources(0, carrying_amount, 0)
+				if _vfx_root != null:
+					VFXHelper.spawn_floating_text(_vfx_root, global_position, "+%d Scrap" % carrying_amount, Color(0.75, 0.86, 0.95), 32)
 			carrying_amount = 0
 			AudioSFX.play("ui_click", -5.0)
 			if (gather_target == null or not is_instance_valid(gather_target) or gather_target.is_depleted) and _world_manager != null:
@@ -637,6 +667,11 @@ func _move_step_toward(dest: Vector3, delta: float) -> float:
 	if dist <= 0.1:
 		return dist
 	var dir := to_target / dist
+	# Boid separation via O(1) SpatialHash (prevents squads & hordes stacking into one blob!)
+	if _spatial_hash != null:
+		var sep := _spatial_hash.compute_separation(self, 1.85 if is_boss else 1.40)
+		if sep.length_squared() > 0.001:
+			dir = (dir + sep * 0.85).normalized()
 	var step := minf(dist, get_effective_speed() * delta)
 	global_position += dir * step
 	_face_point(dest, delta)

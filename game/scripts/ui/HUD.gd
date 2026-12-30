@@ -23,6 +23,7 @@ signal center_hq_requested()
 signal stop_units_requested()
 signal save_requested()
 signal load_requested()
+signal shake_toggle_requested()
 signal summon_horde_requested()
 signal restart_requested()
 
@@ -33,6 +34,7 @@ var _supply_lbl: Label
 var _tier_lbl: Label
 var _upgrade_btn: Button
 var _mute_btn: Button
+var _shake_btn: Button
 var _clock_lbl: Label
 var _phase_lbl: Label
 var _phase_icon: TextureRect
@@ -185,6 +187,11 @@ func set_gate_state(is_open: bool) -> void:
 func set_mute_state(muted: bool) -> void:
 	if _mute_btn != null:
 		_mute_btn.text = "SFX: OFF" if muted else "SFX: ON"
+
+
+func set_shake_state(enabled: bool) -> void:
+	if _shake_btn != null:
+		_shake_btn.text = "Shake: ON" if enabled else "Shake: OFF"
 
 
 func toggle_debug_overlay() -> void:
@@ -398,6 +405,12 @@ func _build_top_bar() -> void:
 	_apply_button_style(_mute_btn, 11)
 	_mute_btn.pressed.connect(func(): set_mute_state(AudioSFX.toggle_mute()))
 	time_row.add_child(_mute_btn)
+
+	_shake_btn = Button.new()
+	_shake_btn.text = "Shake: ON"
+	_apply_button_style(_shake_btn, 11)
+	_shake_btn.pressed.connect(func(): shake_toggle_requested.emit())
+	time_row.add_child(_shake_btn)
 
 
 func _build_compass_bar() -> void:

@@ -102,6 +102,7 @@ func place_structure(build_id: String, cell: Vector2i, yaw_deg: float, free_cost
 		GameState.resources_changed.emit()
 
 	if not free_cost:
+		b.play_placement_pop()
 		AudioSFX.play("build_snap")
 		if _vfx_root != null:
 			VFXHelper.spawn_ring_burst(_vfx_root, b.global_position, 2.8, Color(0.45, 0.90, 1.0, 0.7), 0.32)

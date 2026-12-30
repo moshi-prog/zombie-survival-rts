@@ -40,6 +40,13 @@ static func _ensure_shared_meshes() -> void:
 		_tuft_material.metallic = 0.0
 
 
+static func clear_static_caches() -> void:
+	_tile_box_mesh = null
+	_tile_material = null
+	_tuft_mesh = null
+	_tuft_material = null
+
+
 func build_chunk(coord: Vector2i, seed_val: int, noise: FastNoiseLite, delta_data: Dictionary = {}) -> void:
 	_ensure_shared_meshes()
 	chunk_coord = coord

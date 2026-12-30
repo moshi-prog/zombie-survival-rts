@@ -116,6 +116,15 @@ func set_selected(sel: bool) -> void:
 		_selection_ring.visible = sel
 
 
+func play_placement_pop() -> void:
+	if _visual_root == null or not is_instance_valid(_visual_root):
+		return
+	_visual_root.scale = Vector3(1.18, 0.72, 1.18)
+	var tw := _visual_root.create_tween()
+	tw.set_ignore_time_scale(true)
+	tw.tween_property(_visual_root, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 func set_wall_variant(model_id: String, rot_y_deg: float) -> void:
 	yaw_deg = rot_y_deg
 	rotation_degrees.y = rot_y_deg
