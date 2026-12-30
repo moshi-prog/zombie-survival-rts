@@ -29,7 +29,14 @@
   - **Row 3:** Death (4 frames)
   - Standard units: `512×512` (`128×128` cells); Hero (`~1.2×`) & Brute (`~1.4×`): `640×640` (`160×160` cells).
   - Facing **RIGHT** by default (Godot flips horizontally via `flip_h = true` for left), transparent `RGBA` PNG, **zero baked text** in any sprite or UI image.
-- **Naming Convention:** All 68 registered RTS assets use lowercase `snake_case` paths matching `assets/manifest.json`. Never rename/move/resize registered paths without marking `UPDATED` in Section 3 and logging `old -> new` in Section 4.
+- **3D Micro-Voxel Open-World RTS Standards (`assets/models_3d/`):**
+  - **Scale & Origin:** World/building/fortification voxel size = **`0.20m`** (`20` voxels = `4.0m` tile; characters = `0.06m/vox`). Every prop/wall/building sits flush on **`Y = 0.0`**, centered at `(X=0, Z=0)` inside its `4.0 × 4.0m` tile (`X, Z ∈ [-2.0, +2.0]`, or `8.0 × 4.0m` for `2×1` gates `X ∈ [-4.0, +4.0]`). Matching MagicaVoxel `.vox` sources live under `assets/models_3d/vox/`.
+  - **Auto-Tiling Wall Axis & Rotation Convention (Right-Handed Y-Up Godot):**
+    - Straight walls connect **`-X` ↔ `+X`** with exterior facing **`-Z`** (`Z ∈ [-0.8, 0.0]`) and inner defender walkway on **`+Z`** (`Z ∈ [0.0, +1.0]`, deck `Y = 1.2–1.4m`).
+    - Perimeter orientation: **North = `0°`**, **East = `-90°`**, **South = `180°`**, **West = `+90°`**.
+    - Connectors: **Corner** connects `+X` & `+Z` (NW=`0°`, NE=`-90°`, SE=`180°`, SW=`+90°`); **T-Junction** connects `-X, +X, +Z`; **Cross** connects `±X, ±Z`; **Endcap** connects `-X` and caps toward `+X` (mirror `scale.x = -1` if capping a `-X` terminal edge).
+    - **Verification Sheet:** `assets/reference/voxel_walls_sheet.png` (5×5 snapped square forts for both Tier 1 Wood and Tier 2 Concrete snapped directly to untouched `barricade_wall_straight.glb`).
+- **Naming Convention:** All registered 2D & 3D assets use lowercase `snake_case` paths. Never rename/move/resize registered paths without marking `UPDATED` in Section 3 and logging `old -> new` in Section 4.
 
 ---
 
@@ -38,12 +45,15 @@
 *(Game Agent adds new asset requests or revision requests here as checklist items and logs them tagged `[Game Chat]` in Section 4. Asset Agent checks them off once fulfilled.)*
 
 - [x] `[Game Chat]` Initial Sync: Push all 68 existing ready assets into `assets/` (plus `assets/manifest.json`) and merge the complete Section 1 art specs & Section 3 Ready Asset Registry from the Asset Chat into this file. *(Fulfilled by `[Asset Chat]` on 2026-12-30.)*
+- [x] `[Game Chat]` Modular 3D Wall & Fortification Pack: Deliver Tier 1 Wooden Palisade Walls (10 `.glb`/`.vox`), Tier 2 Concrete & Steel Barricade completions (8 `.glb`/`.vox`, preserving existing files), 2 outer traps (`fort_wood_spikes`, `fort_barbed_wire`), 6 `128×128` UI build-card portraits, snapped-fort verification sheet (`assets/reference/voxel_walls_sheet.png`), and complete 3D Models Registry (`.glb`). *(Fulfilled by `[Asset Chat]` on 2026-12-30.)*
 
 ---
 
 ## Section 3: Ready Asset Registry
 
-*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All paths verified against `assets/manifest.json` — 0 alpha/border errors.)*
+*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 49 `.glb` + `.vox` 3D assets verified binary-clean.)*
+
+### 2D Sprites, Terrain, VFX & UI (74 Assets)
 
 | Status | Category | Path | Dimensions (px) | Grid / Footprint | Notes |
 |---|---|---|---|---|---|
@@ -106,6 +116,12 @@
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_watchtower.png` | `128×128` | Static | Transparent RGBA; Watchtower build-card portrait (no text) |
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_wall.png` | `128×128` | Static | Transparent RGBA; Barricade Wall build-card portrait (no text) |
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_gate.png` | `128×128` | Static | Transparent RGBA; Checkpoint Gate build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_wall_wood.png` | `128×128` | Static | Transparent RGBA; Tier 1 Wooden Palisade Wall build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_gate_wood.png` | `128×128` | Static | Transparent RGBA; Tier 1 Wooden Fort Gatehouse build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_watchtower_wood.png` | `128×128` | Static | Transparent RGBA; Tier 1 Wooden Corner Watchtower build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_wall_concrete.png` | `128×128` | Static | Transparent RGBA; Tier 2 Reinforced Concrete Barricade/Rampart portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_spikes.png` | `128×128` | Static | Transparent RGBA; Wooden Anti-Zombie Spike Trap build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_barbed_wire.png` | `128×128` | Static | Transparent RGBA; Barbed Wire Slowdown Trap build-card portrait (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_worker.png` | `128×128` | Static | Transparent RGBA; Worker portrait card (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_melee.png` | `128×128` | Static | Transparent RGBA; Riot Melee Tank portrait card (no text) |
 | `READY` | UI (Unit Portrait) | `assets/ui/portrait_ranged.png` | `128×128` | Static | Transparent RGBA; Rifleman portrait card (no text) |
@@ -116,11 +132,70 @@
 | `READY` | UI (9-Slice Button) | `assets/ui/ui_button_normal.png` | `96×48` | 9-slice (`10px` margin) | Transparent RGBA; dark steel button normal state (no text) |
 | `READY` | UI (9-Slice Button) | `assets/ui/ui_button_hover.png` | `96×48` | 9-slice (`10px` margin) | Transparent RGBA; highlighted blue-steel button hover state (no text) |
 
-*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & contact sheets in `assets/reference/`, 6 bonus text-free UI icons in `assets/ui/extras/`, and earlier 3D `.glb`/`.vox` source models in `assets/models_3d/`.)*
+---
+
+### 3D Models Registry (`.glb`) — 49 Models (Matching `.vox` Sources in `assets/models_3d/vox/`)
+
+*(All world models use `0.20m` voxels with ground origin `Y = 0.0` and `KHR_materials_emissive_strength`; articulated characters use `0.06m` voxels with 7 hierarchical nodes.)*
+
+| Status | Category | Path | Bounds `W×H×D` (m) | Snap Grid | Notes |
+|---|---|---|---|---|---|
+| `READY` | Building | `assets/models_3d/models/buildings/hq_fire_station.glb` | `7.2 × 7.6 × 5.2` | `free` (`2×2` tiles) | Command HQ firehouse; `min=[-3.6,0,-2.6]`, emissive windows |
+| `READY` | Building | `assets/models_3d/models/buildings/med_clinic_tent.glb` | `4.8 × 3.2 × 4.0` | `free` | Medical field clinic tent; `min=[-2.4,0,-2.0]` |
+| `READY` | Building | `assets/models_3d/models/buildings/rooftop_greenhouse.glb` | `5.0 × 3.0 × 4.0` | `free` | Survivor food/supply greenhouse; `min=[-2.5,0,-2.0]` |
+| `READY` | Building | `assets/models_3d/models/buildings/scrap_foundry.glb` | `6.4 × 4.0 × 4.4` | `free` | Scrap Armory / Foundry with emissive furnace; `min=[-3.2,0,-2.2]` |
+| `READY` | Building | `assets/models_3d/models/buildings/shelter_apartment.glb` | `4.8 × 7.6 × 4.4` | `free` | Multi-story Supply Shelter apartment; `min=[-2.4,0,-2.2]` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_straight.glb` | `4.0 × 2.6 × 2.0` | `4.0m` (`1×1`) | Straight `-X`↔`+X`, ext `-Z`, walkway `+Z`, torch; `min=[-2,0,-1] max=[2,2.6,1]` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_corner.glb` | `3.0 × 2.8 × 3.0` | `4.0m` (`1×1`) | 90° L-corner (`+X` & `+Z`), NW=`0°`, NE=`-90°`, SE=`180°`, SW=`+90°`; `min=[-1,0,-1] max=[2,2.8,2]` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_t_junction.glb` | `4.0 × 2.8 × 2.8` | `4.0m` (`1×1`) | T-junction (`-X`, `+X`, `+Z`); `min=[-2,0,-0.8] max=[2,2.8,2]` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_cross.glb` | `4.0 × 3.0 × 4.0` | `4.0m` (`1×1`) | 4-way cross (`±X`, `±Z`); `min=[-2,0,-2] max=[2,3.0,2]` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_endcap.glb` | `3.0 × 3.2 × 2.0` | `4.0m` (`1×1`) | Terminal bastion pillar (`-X` connector, caps `+X`); `min=[-2,0,-1] max=[1,3.2,1]` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_gate_frame.glb` | `8.0 × 4.6 × 2.2` | `8.0m` (`2×1`) | Twin stone/wood fort gatehouse arch, braziers, brass bell; `2.8×2.2m` opening; `min=[-4,0,-1.2]` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_gate_door_left.glb` | `1.4 × 2.2 × 0.4` | Hinge child | Left hinged door pivoted at `X=0` (`[0,1.4]`); mount at `(-1.4,0,-0.4)` on frame, open `rot.y = 0°→-95°` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_gate_door_right.glb` | `1.4 × 2.2 × 0.4` | Hinge child | Right hinged door pivoted at `X=0` (`[-1.4,0]`); mount at `(+1.4,0,-0.4)` on frame, open `rot.y = 0°→+95°` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/wall_wood_damaged.glb` | `4.0 × 2.6 × 2.0` | `4.0m` (`1×1`) | Splintered/breached palisade with intact `±2.0m` connectors; `min=[-2,0,-1] max=[2,2.6,1]` |
+| `READY` | Fortification (T1 Wood) | `assets/models_3d/models/fortifications/tower_wood_watchtower.glb` | `4.0 × 6.4 × 4.0` | `4.0m` (`1×1`) | Chamfered timber bastion base (`±2.0m` flush on all 4 edges) + lookout deck, ladder & searchlight |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_wall_straight.glb` | `4.0 × 2.6 × 2.0` | `4.0m` (`1×1`) | *(Existing, untouched)* Concrete Jersey base + steel/wood parapet + inner catwalk (`-X`↔`+X`) |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_wall_corner.glb` | `4.0 × 2.8 × 4.0` | `4.0m` (`1×1`) | *(Existing, untouched)* Legacy outer-edge L-corner; use `barricade_wall_corner_snap.glb` for exact flush auto-tiling |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_wall_corner_snap.glb` | `3.0 × 2.8 × 3.0` | `4.0m` (`1×1`) | Centered 90° L-corner (`+X` & `+Z`) snapping 100% flush to `barricade_wall_straight.glb` (`min=[-1,0,-1] max=[2,2.8,2]`) |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_wall_t_junction.glb` | `4.0 × 2.8 × 3.0` | `4.0m` (`1×1`) | Concrete/steel T-junction (`-X`, `+X`, `+Z`) with blue accent stripe (`min=[-2,0,-1] max=[2,2.8,2]`) |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_wall_cross.glb` | `4.0 × 2.8 × 4.0` | `4.0m` (`1×1`) | Concrete/steel 4-way cross (`±X`, `±Z`); `min=[-2,0,-2] max=[2,2.8,2]` |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_wall_endcap.glb` | `3.2 × 2.8 × 2.0` | `4.0m` (`1×1`) | Concrete bunker terminal pier with hazard stripes & barbed wire (`-X` connector, caps `+X`) |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_wall_rampart.glb` | `4.0 × 2.6 × 2.4` | `4.0m` (`1×1`) | Straight barricade with elevated sandbag firing deck, ammo crate, blue banner & rear steel ladder |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_wall_damaged.glb` | `4.0 × 2.6 × 2.0` | `4.0m` (`1×1`) | Cracked concrete & bent rebar breached wall with intact `±2.0m` connectors |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_gate_closed.glb` | `8.0 × 4.8 × 2.6` | `8.0m` (`2×1`) | Armored steel checkpoint gate (closed), floodlights & bell; snaps flush to `barricade_wall_straight.glb` |
+| `READY` | Fortification (T2 Concrete) | `assets/models_3d/models/fortifications/barricade_gate_open.glb` | `8.0 × 4.8 × 2.6` | `8.0m` (`2×1`) | Armored steel checkpoint gate (open roadway), floodlights & bell; snaps flush to `barricade_wall_straight.glb` |
+| `READY` | Fortification (Legacy) | `assets/models_3d/models/fortifications/checkpoint_gatehouse.glb` | `6.4 × 4.8 × 2.8` | `free` | *(Existing, untouched)* Standalone `6.4m` checkpoint gatehouse |
+| `READY` | Fortification (Tower) | `assets/models_3d/models/fortifications/watchtower_spotlight.glb` | `3.2 × 6.8 × 3.2` | `4.0m` (`1×1`) | *(Existing, untouched)* Steel spotlight guard watchtower |
+| `READY` | Fortification (Trap) | `assets/models_3d/models/fortifications/fort_wood_spikes.glb` | `4.0 × 2.0 × 1.6` | `4.0m` (`1×1`) | Sharpened X-crossed timber anti-zombie spike barricade (`-Z` exterior); `min=[-2,0,-0.8] max=[2,2.0,0.8]` |
+| `READY` | Fortification (Trap) | `assets/models_3d/models/fortifications/fort_barbed_wire.glb` | `4.0 × 1.2 × 1.2` | `4.0m` (`1×1`) | Military steel & coiled razor-wire slowdown obstacle; `min=[-2,0,-0.6] max=[2,1.2,0.6]` |
+| `READY` | Character (Player) | `assets/models_3d/models/characters/char_scavenger_worker.glb` | `1.08 × 2.22 × 1.26` | `free` | `0.06m/vox` 7-node articulated worker |
+| `READY` | Character (Player) | `assets/models_3d/models/characters/char_survivor_scout.glb` | `1.02 × 2.16 × 1.20` | `free` | `0.06m/vox` 7-node articulated survivor scout |
+| `READY` | Character (Player) | `assets/models_3d/models/characters/char_wall_guard.glb` | `1.02 × 2.22 × 1.20` | `free` | `0.06m/vox` 7-node articulated wall guard |
+| `READY` | Character (Zombie) | `assets/models_3d/models/characters/zombie_shambler.glb` | `0.90 × 1.98 × 0.84` | `free` | `0.06m/vox` 7-node articulated shambler zombie |
+| `READY` | Character (Zombie) | `assets/models_3d/models/characters/zombie_runner.glb` | `0.90 × 1.62 × 0.90` | `free` | `0.06m/vox` 7-node articulated sprinter zombie |
+| `READY` | Character (Zombie) | `assets/models_3d/models/characters/zombie_riot_brute.glb` | `1.62 × 2.58 × 0.72` | `free` | `0.06m/vox` 7-node articulated heavy riot brute |
+| `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_armored_pickup.glb` | `2.4 × 2.0 × 4.6` | `free` | Armored survivor pickup truck |
+| `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_police_cruiser.glb` | `2.4 × 1.8 × 4.6` | `free` | Abandoned city police cruiser |
+| `READY` | Vehicle | `assets/models_3d/models/vehicles/vehicle_wrecked_sedan.glb` | `2.4 × 1.6 × 4.0` | `free` | Rusted wrecked sedan (scrap salvage / cover) |
+| `READY` | Prop | `assets/models_3d/models/props/prop_burn_barrel.glb` | `1.0 × 2.2 × 1.0` | `free` | Flaming burn barrel (emissive fire) |
+| `READY` | Prop | `assets/models_3d/models/props/prop_concrete_roadblock.glb` | `3.6 × 1.0 × 1.6` | `free` | Concrete highway Jersey roadblock |
+| `READY` | Prop | `assets/models_3d/models/props/prop_dead_tree.glb` | `2.0 × 3.2 × 2.0` | `free` | Dead urban tree |
+| `READY` | Prop | `assets/models_3d/models/props/prop_dumpster.glb` | `2.8 × 1.8 × 2.0` | `free` | Urban metal trash dumpster |
+| `READY` | Prop | `assets/models_3d/models/props/prop_overgrown_tree.glb` | `2.4 × 4.6 × 2.4` | `free` | Overgrown city tree (wood harvestable) |
+| `READY` | Prop | `assets/models_3d/models/props/prop_rubble_pile.glb` | `2.6 × 1.6 × 2.2` | `free` | Concrete & brick rubble pile |
+| `READY` | Prop | `assets/models_3d/models/props/prop_streetlamp.glb` | `0.6 × 4.6 × 1.0` | `free` | Urban streetlamp (emissive warm light) |
+| `READY` | Prop | `assets/models_3d/models/props/prop_supply_crates.glb` | `2.4 × 1.6 × 1.8` | `free` | Stacked military/wooden supply crates |
+| `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_asphalt_road.glb` | `4.0 × 0.4 × 4.0` | `4.0m` (`1×1`) | Seamless modular asphalt road tile |
+| `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_sidewalk_curb.glb` | `4.0 × 0.4 × 4.0` | `4.0m` (`1×1`) | Seamless modular sidewalk & curb tile |
+| `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_overgrown_lot.glb` | `4.0 × 0.6 × 4.0` | `4.0m` (`1×1`) | Seamless modular overgrown lot tile |
+
+*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & contact sheets in `assets/reference/` including `voxel_walls_sheet.png`, 6 bonus text-free UI icons in `assets/ui/extras/`, and matching MagicaVoxel `.vox` sources for all 49 models in `assets/models_3d/vox/`.)*
 
 ---
 
 ## Section 4: Recent Changes
 
+- **2026-12-30 `[Asset Chat]`:** Added complete **Modular 3D Wall & Fortification Pack** (`20` new `.glb` + `.vox` files in `assets/models_3d/{models,vox}/fortifications/` on exact `4.0m` grid / `0.20m` voxels / `Y=0.0`, keeping all 4 existing fortification files untouched): **Tier 1 Wood** (`wall_wood_straight`, `wall_wood_corner`, `wall_wood_t_junction`, `wall_wood_cross`, `wall_wood_endcap`, `wall_wood_gate_frame`, hinged `wall_wood_gate_door_left`/`right`, `wall_wood_damaged`, `tower_wood_watchtower`), **Tier 2 Concrete** (`barricade_wall_corner_snap` flush with existing `barricade_wall_straight.glb`, `barricade_wall_t_junction`, `barricade_wall_cross`, `barricade_wall_endcap`, `barricade_wall_rampart`, `barricade_wall_damaged`, `barricade_gate_closed`, `barricade_gate_open`), and **Outer Traps** (`fort_wood_spikes`, `fort_barbed_wire`); generated 6 `128×128` RGBA build-card icons (`portrait_wall_wood.png`, `portrait_gate_wood.png`, `portrait_watchtower_wood.png`, `portrait_wall_concrete.png`, `portrait_spikes.png`, `portrait_barbed_wire.png`), rendered snapped-fort verification sheet (`assets/reference/voxel_walls_sheet.png`), and added the full 49-model **3D Models Registry (`.glb`)** to Section 3.
 - **2026-12-30 `[Asset Chat]`:** Initial asset push — synced all 68 verified RTS PNG assets (`terrain/`, `resources/`, `buildings/`, `enemies/`, `units/`, `vfx/`, `ui/`), `assets/manifest.json`, style reference renders & contact sheets (`assets/reference/`), and preserved 3D sources/bonus icons (`assets/models_3d/`, `assets/ui/extras/`) to `main`; populated Section 1 locked specs, Section 3 Ready Asset Registry, checked off Section 2 Initial Sync, and updated `instructions/ASSET_GUIDE.md`.
 - **2026-12-30 `[Game Chat]`:** Initialized public GitHub repository `moshi-prog/zombie-survival-rts`, created `GEMINI.md`, `ASSET_SYNC.md`, and the `instructions/` onboarding folder. Godot `4.8.stable` + export templates are installed and verified. Ready to scaffold `game/` as soon as `[Asset Chat]` pushes `assets/` and merges the 68-asset registry into Section 3.
