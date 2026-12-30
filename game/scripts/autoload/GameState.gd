@@ -29,8 +29,13 @@ var day_length_seconds: float = 240.0
 var time_paused: bool = false
 var is_night: bool = false
 
-# Live selection tracking
+# Live selection & survival tracking
 var selected_entities: Array = []
+var zombies_slain: int = 0
+var nights_survived: int = 0
+var is_game_over: bool = false
+var victory_reached: bool = false
+var active_boss: Node = null
 
 const HQ_UPGRADE_COSTS: Dictionary = {
 	2: {"wood": 180, "scrap": 160, "food": 60, "supply_bonus": 14},
@@ -44,6 +49,123 @@ const COMMANDER_RECRUIT_COST: Dictionary = {
 const JEEP_BUILD_COST: Dictionary = {
 	"wood": 70, "scrap": 110, "food": 0, "supply": 2
 }
+
+# Complete Freeform Base Building & Auto-Connecting Modular Fortification Catalog (Milestone 3)
+const BUILD_DEFS: Array[Dictionary] = [
+	# --- Economy & Outposts ---
+	{
+		"id": "hq_outpost", "name": "Expansion HQ", "category": "economy", "kind": "building",
+		"model_id": "hq_fire_station", "portrait_id": "portrait_hq", "tier_req": 1,
+		"cost": {"wood": 220, "scrap": 180, "food": 0}, "max_hp": 1400, "supply_bonus": 10,
+		"is_hq": true, "grid_span": Vector2i(2, 2), "desc": "New base drop-off & rally outpost (+10 Supply)"
+	},
+	{
+		"id": "shelter", "name": "Supply Shelter", "category": "economy", "kind": "building",
+		"model_id": "shelter_apartment", "portrait_id": "portrait_shelter", "tier_req": 1,
+		"cost": {"wood": 75, "scrap": 45, "food": 0}, "max_hp": 520, "supply_bonus": 12,
+		"grid_span": Vector2i(2, 2), "desc": "Apartment shelter (+12 Supply cap)"
+	},
+	{
+		"id": "farm_chicken", "name": "Chicken Coop", "category": "economy", "kind": "building",
+		"model_id": "farm_chicken_coop", "portrait_id": "portrait_farm_chicken", "tier_req": 1,
+		"cost": {"wood": 65, "scrap": 20, "food": 0}, "max_hp": 380, "food_rate": 8,
+		"grid_span": Vector2i(2, 2), "desc": "Livestock food farm (+8 Food / 4s)"
+	},
+	{
+		"id": "farm_pig", "name": "Pig Pen", "category": "economy", "kind": "building",
+		"model_id": "farm_pig_pen", "portrait_id": "portrait_farm_pig", "tier_req": 1,
+		"cost": {"wood": 95, "scrap": 45, "food": 0}, "max_hp": 440, "food_rate": 14,
+		"grid_span": Vector2i(2, 2), "desc": "Hearty food farm (+14 Food / 4s)"
+	},
+	{
+		"id": "farm_cattle", "name": "Cattle Ranch", "category": "economy", "kind": "building",
+		"model_id": "farm_cattle_ranch", "portrait_id": "portrait_farm_cattle", "tier_req": 2,
+		"cost": {"wood": 140, "scrap": 80, "food": 0}, "max_hp": 540, "food_rate": 24,
+		"grid_span": Vector2i(2, 2), "desc": "Large cattle ranch (+24 Food / 4s, T2)"
+	},
+	{
+		"id": "scrap_foundry", "name": "Scrap Foundry", "category": "economy", "kind": "building",
+		"model_id": "scrap_foundry", "portrait_id": "portrait_armory", "tier_req": 1,
+		"cost": {"wood": 80, "scrap": 60, "food": 0}, "max_hp": 560, "scrap_rate": 12,
+		"grid_span": Vector2i(2, 2), "desc": "Refines urban scrap (+12 Scrap / 4s)"
+	},
+	{
+		"id": "med_clinic", "name": "Med Clinic Tent", "category": "economy", "kind": "building",
+		"model_id": "med_clinic_tent", "portrait_id": "portrait_char_field_medic", "tier_req": 1,
+		"cost": {"wood": 70, "scrap": 55, "food": 30}, "max_hp": 420, "heal_aura": 22,
+		"grid_span": Vector2i(2, 2), "desc": "Passively heals nearby troops & Commanders"
+	},
+	{
+		"id": "greenhouse", "name": "Greenhouse", "category": "economy", "kind": "building",
+		"model_id": "rooftop_greenhouse", "portrait_id": "portrait_shelter", "tier_req": 1,
+		"cost": {"wood": 85, "scrap": 65, "food": 0}, "max_hp": 400, "food_rate": 10, "supply_bonus": 4,
+		"grid_span": Vector2i(2, 2), "desc": "Hydroponics (+10 Food / 4s & +4 Supply)"
+	},
+	{
+		"id": "burn_barrel", "name": "Night Burn Barrel", "category": "economy", "kind": "building",
+		"model_id": "prop_burn_barrel", "portrait_id": "portrait_wall_wood", "tier_req": 1,
+		"cost": {"wood": 15, "scrap": 10, "food": 0}, "max_hp": 140, "is_light": true,
+		"grid_span": Vector2i(1, 1), "desc": "Warm firelight pushing back pitch-dark nights"
+	},
+
+	# --- Tier 1 Wooden Fortifications (4.0m Auto-Snap!) ---
+	{
+		"id": "wall_wood", "name": "Wood Palisade", "category": "fort_t1", "kind": "wall", "wall_tier": 1,
+		"model_id": "wall_wood_straight", "portrait_id": "portrait_wall_wood", "tier_req": 1,
+		"cost": {"wood": 18, "scrap": 0, "food": 0}, "max_hp": 340, "draggable": true,
+		"grid_span": Vector2i(1, 1), "desc": "Drag-to-build auto-connecting T1 wood wall"
+	},
+	{
+		"id": "gate_wood", "name": "Wood Fort Gate", "category": "fort_t1", "kind": "gate", "wall_tier": 1,
+		"model_id": "wall_wood_gate_frame", "portrait_id": "portrait_gate_wood", "tier_req": 1,
+		"cost": {"wood": 55, "scrap": 15, "food": 0}, "max_hp": 520,
+		"grid_span": Vector2i(2, 1), "desc": "8m hinged wooden fort gate ([R] rotate, [G] toggle)"
+	},
+	{
+		"id": "tower_wood", "name": "Wood Watchtower", "category": "fort_t1", "kind": "tower", "wall_tier": 1,
+		"model_id": "tower_wood_watchtower", "portrait_id": "portrait_watchtower_wood", "tier_req": 1,
+		"cost": {"wood": 75, "scrap": 30, "food": 0}, "max_hp": 480, "tower_dmg": 26, "tower_range": 19.0, "tower_cd": 0.95,
+		"grid_span": Vector2i(1, 1), "desc": "Auto-firing T1 tower + night spotlight"
+	},
+	{
+		"id": "spikes_wood", "name": "Wood Spikes", "category": "fort_t1", "kind": "trap", "wall_tier": 1,
+		"model_id": "fort_wood_spikes", "portrait_id": "portrait_spikes", "tier_req": 1,
+		"cost": {"wood": 20, "scrap": 0, "food": 0}, "max_hp": 220, "trap_dmg": 18, "trap_slow": 0.65, "draggable": true,
+		"grid_span": Vector2i(1, 1), "desc": "Drag-to-place sharp stakes damaging zombies"
+	},
+
+	# --- Tier 2 Reinforced Concrete & Steel Fortifications (HQ Tier 2+) ---
+	{
+		"id": "wall_concrete", "name": "Concrete Wall", "category": "fort_t2", "kind": "wall", "wall_tier": 2,
+		"model_id": "barricade_wall_straight", "portrait_id": "portrait_wall_concrete", "tier_req": 2,
+		"cost": {"wood": 15, "scrap": 32, "food": 0}, "max_hp": 720, "draggable": true,
+		"grid_span": Vector2i(1, 1), "desc": "Drag-to-build heavy T2 concrete auto-wall"
+	},
+	{
+		"id": "wall_rampart", "name": "Firing Rampart", "category": "fort_t2", "kind": "building", "wall_tier": 2,
+		"model_id": "barricade_wall_rampart", "portrait_id": "portrait_wall_concrete", "tier_req": 2,
+		"cost": {"wood": 25, "scrap": 45, "food": 0}, "max_hp": 760,
+		"grid_span": Vector2i(1, 1), "desc": "Sandbag firing rampart snapping to T2 walls"
+	},
+	{
+		"id": "gate_concrete", "name": "Armored Gate", "category": "fort_t2", "kind": "gate", "wall_tier": 2,
+		"model_id": "barricade_gate_closed", "portrait_id": "portrait_gate", "tier_req": 2,
+		"cost": {"wood": 30, "scrap": 85, "food": 0}, "max_hp": 1050,
+		"grid_span": Vector2i(2, 1), "desc": "8m armored sliding steel gate ([R] rotate, [G] toggle)"
+	},
+	{
+		"id": "tower_spotlight", "name": "Spotlight Tower", "category": "fort_t2", "kind": "tower", "wall_tier": 2,
+		"model_id": "watchtower_spotlight", "portrait_id": "portrait_watchtower", "tier_req": 2,
+		"cost": {"wood": 50, "scrap": 105, "food": 0}, "max_hp": 780, "tower_dmg": 42, "tower_range": 23.0, "tower_cd": 0.72,
+		"grid_span": Vector2i(1, 1), "desc": "Heavy twin-tracer guard tower + bright spotlight"
+	},
+	{
+		"id": "barbed_wire", "name": "Barbed Wire", "category": "fort_t2", "kind": "trap", "wall_tier": 2,
+		"model_id": "fort_barbed_wire", "portrait_id": "portrait_barbed_wire", "tier_req": 2,
+		"cost": {"wood": 5, "scrap": 28, "food": 0}, "max_hp": 320, "trap_dmg": 14, "trap_slow": 0.42, "draggable": true,
+		"grid_span": Vector2i(1, 1), "desc": "Drag-to-place razor wire slowing hordes by 58%"
+	},
+]
 
 # Full 8 Human Troop Classes (Milestone 2)
 const TROOP_DEFS: Array[Dictionary] = [
@@ -277,6 +399,13 @@ func get_troop_def(troop_id: String) -> Dictionary:
 		if def["id"] == troop_id:
 			return def
 	return TROOP_DEFS[0]
+
+
+func get_build_def(build_id: String) -> Dictionary:
+	for def in BUILD_DEFS:
+		if def["id"] == build_id:
+			return def
+	return BUILD_DEFS[0]
 
 
 func get_commander_limit() -> int:

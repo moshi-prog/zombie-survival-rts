@@ -50,6 +50,51 @@ func record_tile_modification(world_pos: Vector3, payload: Variant) -> void:
 	_chunk_deltas[c]["%d,%d" % [local_x, local_z]] = payload
 
 
+func record_chunk_tile_cleared(c: Vector2i, tile_key: String) -> void:
+	if not _chunk_deltas.has(c):
+		_chunk_deltas[c] = {}
+	_chunk_deltas[c][tile_key] = "cleared"
+
+
+func find_resource_near(world_pos: Vector3, max_dist: float = 4.0, prefer_kind: int = -1) -> ResourceNode:
+	var best: ResourceNode = null
+	var best_d := max_dist
+	for chunk_any in _chunks.values():
+		var chunk := chunk_any as WorldChunk
+		if not chunk.visible:
+			continue
+		for rn in chunk.resource_nodes:
+			if not is_instance_valid(rn) or rn.is_depleted:
+				continue
+			if prefer_kind >= 0 and int(rn.kind) != prefer_kind:
+				continue
+			var d := Vector2(rn.global_position.x - world_pos.x, rn.global_position.z - world_pos.z).length()
+			if d < best_d:
+				best_d = d
+				best = rn
+	return best
+
+
+func serialize_deltas() -> Dictionary:
+	var out: Dictionary = {}
+	for c in _chunk_deltas.keys():
+		out["%d,%d" % [c.x, c.y]] = _chunk_deltas[c]
+	return out
+
+
+func load_deltas(data: Dictionary) -> void:
+	_chunk_deltas.clear()
+	for k in data.keys():
+		var parts := String(k).split(",")
+		if parts.size() == 2:
+			_chunk_deltas[Vector2i(int(parts[0]), int(parts[1]))] = data[k]
+	# Rebuild loaded chunks cleanly with restored deltas
+	for ch in _chunks.values():
+		(ch as WorldChunk).queue_free()
+	_chunks.clear()
+	_update_chunks(true)
+
+
 func world_to_chunk(world_pos: Vector3) -> Vector2i:
 	return Vector2i(
 		int(floor(world_pos.x / WorldChunk.CHUNK_WORLD_SIZE)),
@@ -71,6 +116,7 @@ func _update_chunks(build_all_immediately: bool) -> void:
 				if spawned_this_frame >= max_per_frame:
 					continue
 				var chunk := WorldChunk.new()
+				chunk.on_resource_depleted = record_chunk_tile_cleared
 				var deltas: Dictionary = _chunk_deltas.get(coord, {})
 				chunk.build_chunk(coord, GameState.world_seed, _noise, deltas)
 				chunk.set_night_light_factor(_night_factor)

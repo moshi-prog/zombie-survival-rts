@@ -12,6 +12,8 @@ var chunk_coord: Vector2i = Vector2i.ZERO
 var world_aabb: AABB = AABB()
 var prop_count: int = 0
 var night_lights: Array[OmniLight3D] = []
+var resource_nodes: Array[ResourceNode] = []
+var on_resource_depleted: Callable
 
 static var _tile_box_mesh: BoxMesh = null
 static var _tile_material: StandardMaterial3D = null
@@ -158,7 +160,7 @@ func build_chunk(coord: Vector2i, seed_val: int, noise: FastNoiseLite, delta_dat
 			elif is_road and rng.randf() < 0.032:
 				var veh := "vehicle_wrecked_sedan" if rng.randf() < 0.72 else "vehicle_police_cruiser"
 				var yaw_idx := 0 if is_road_x else 1
-				_spawn_prop(props_root, veh, Vector3(local_x, 0.0, local_z), yaw_idx, false, 125.0)
+				_spawn_resource_node(props_root, ResourceNode.Kind.SCRAP, veh, 140, Vector3(local_x, 0.0, local_z), tile_key, yaw_idx)
 			elif is_road and rng.randf() < 0.02:
 				_spawn_prop(props_root, "prop_concrete_roadblock", Vector3(local_x, 0.0, local_z), rng.randi() % 4, false, 110.0)
 			elif (not is_road) and (not is_sidewalk):
@@ -173,11 +175,11 @@ func build_chunk(coord: Vector2i, seed_val: int, noise: FastNoiseLite, delta_dat
 					var forest_chance := 0.14 if n > 0.12 else 0.045
 					if roll < forest_chance:
 						var tree_id := "prop_overgrown_tree" if rng.randf() < 0.84 else "prop_dead_tree"
-						_spawn_prop(props_root, tree_id, Vector3(local_x + rng.randf_range(-0.6, 0.6), 0.0, local_z + rng.randf_range(-0.6, 0.6)), rng.randi() % 4, false, 140.0)
+						_spawn_resource_node(props_root, ResourceNode.Kind.WOOD, tree_id, 120, Vector3(local_x + rng.randf_range(-0.6, 0.6), 0.0, local_z + rng.randf_range(-0.6, 0.6)), tile_key, rng.randi() % 4)
 					elif roll < forest_chance + 0.012:
 						_spawn_prop(props_root, "prop_rubble_pile", Vector3(local_x, 0.0, local_z), rng.randi() % 4, false, 115.0)
 					elif roll < forest_chance + 0.018:
-						_spawn_prop(props_root, "prop_supply_crates", Vector3(local_x, 0.0, local_z), rng.randi() % 4, false, 105.0)
+						_spawn_resource_node(props_root, ResourceNode.Kind.SCRAP, "prop_supply_crates", 100, Vector3(local_x, 0.0, local_z), tile_key, rng.randi() % 4)
 					elif roll < forest_chance + 0.022:
 						_spawn_prop(props_root, "prop_dumpster", Vector3(local_x, 0.0, local_z), rng.randi() % 4, false, 110.0)
 
@@ -197,6 +199,20 @@ func build_chunk(coord: Vector2i, seed_val: int, noise: FastNoiseLite, delta_dat
 		tuft_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		tuft_node.visibility_range_end = 90.0
 		add_child(tuft_node)
+
+
+func _spawn_resource_node(parent: Node3D, rkind: ResourceNode.Kind, model_id: String, amount: int, local_pos: Vector3, tile_key: String, rot_steps: int) -> void:
+	var rn := ResourceNode.new()
+	rn.position = local_pos
+	parent.add_child(rn)
+	rn.setup(rkind, model_id, amount, chunk_coord, tile_key, rot_steps)
+	rn.depleted.connect(func(n: ResourceNode):
+		resource_nodes.erase(n)
+		if on_resource_depleted.is_valid():
+			on_resource_depleted.call(chunk_coord, tile_key)
+	)
+	resource_nodes.append(rn)
+	prop_count += 1
 
 
 func _spawn_prop(parent: Node3D, model_id: String, local_pos: Vector3, rot_steps: int, add_lamp_light: bool = false, view_dist: float = 125.0) -> void:
