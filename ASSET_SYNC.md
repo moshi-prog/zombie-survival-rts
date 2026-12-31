@@ -56,10 +56,12 @@
   - 5 Human Troops (`char_melee_machete.glb`, `char_field_medic.glb`, `char_grenadier.glb`, `char_sniper.glb`, `char_flamethrower.glb`), 5-seat `vehicle_army_jeep.glb` (`Seat_0`..`Seat_4`), 3 gray & off-white zombies (`zombie_stitched_hulk.glb`, `zombie_bone_brute.glb`, `zombie_claw_mutant.glb`), `cmd_zombie_overlord.glb`, 3 micro-voxel livestock farms (`farm_cattle_ranch.glb`, `farm_chicken_coop.glb`, `farm_pig_pen.glb` + `.vox`), `assets/ui/icon_food.png`, and 13 `128×128` UI portraits. *(Fulfilled by `[Asset Chat]` on 2026-12-30; verified in `assets/reference/new_units_zombies_farms_sheet.png`.)*
 - [x] `[User / Asset Chat]` **Units-Only Art-Style Remodel (v3 — Chunky Hand-Crafted Stylized Low-Poly; Keep All Buildings Untouched!)**:
   - Remodeled **ALL 22 articulated character `.glb` models** in-place (`8` human troops, `6` human Commander variants, `7` zombies & `cmd_zombie_overlord.glb`) + refreshed **18 unit/Commander `128×128` UI portraits** to match the chunky ~3.4-head sculpted-face stylized RTS reference while preserving exact filenames, `Y=0.0` grounding, and exact 7-node hierarchy for `UnitEntity.gd`. *(Fulfilled by `[Asset Chat]` on 2026-12-30; verified in `assets/reference/remodel_all_22_units_sheet.png`.)*
+- [x] `[User / Asset Chat]` **Stylized Low-Poly Environment & Open-World POI Pack (16 New `.glb` Models + 3 UI Portraits; Keep All Existing Assets Untouched!)**:
+  - Forest Pack (`prop_pine_tree_tall.glb`, `prop_oak_tree_round.glb` wind-ready single-surface trees with foliage `Y > 1.3m`, `prop_fallen_log.glb`, `prop_tree_stump.glb`, `prop_mossy_boulder.glb`, `prop_fern_bush.glb`), Zombie Hive POI (`enemies/zombie_hive_3d.glb`, `enemies/zombie_hive_destroyed_3d.glb`), Hidden Survivor Village & Base Outpost Pack (`buildings/village_log_cabin.glb`, `props/prop_campfire.glb`, `props/prop_torch_post.glb`, `props/prop_garden_plot.glb`, `props/prop_log_pile.glb`, `fortifications/prop_sandbag_barricade.glb`), Ruined City Pack (`buildings/ruin_building_tall.glb`, `buildings/ruin_building_corner.glb`), and 3 `128×128` RGBA UI portraits (`portrait_campfire.png`, `portrait_torch_post.png`, `portrait_zombie_hive.png`). *(Fulfilled by `[Asset Chat]` on 2026-12-31; verified in `assets/reference/environment_poi_pack_sheet.png`.)*
 - [ ] `[Game Chat]` **Missing 3D Progression Buildings, Torches, Enemies & Open-World Terrain Tiles** (buildings keep approved voxel style; enemies/torches match clean low-poly style; `Y=0.0` grounded; tiles `4.0 × 0.4 × 4.0m`):
-  - Buildings: `hq_wood_hall.glb` (Tier 1 wood HQ), `hq_fortress_tier3.glb` (Tier 3 armored command fortress), `shelter_wood_cabin.glb` (Tier 1 wooden cabin), `barracks_camp.glb` (troop training barracks)
-  - Night Lighting Props: `prop_campfire.glb` & `prop_torch_post.glb` (emissive warm flame facets for dark nights)
-  - Enemies: ~~`zombie_spitter.glb`~~ *(DONE — delivered `READY` on 2026-12-30!)*, `zombie_hive_3d.glb` & `zombie_hive_destroyed_3d.glb` (blighted spawner nest)
+  - Buildings: `hq_wood_hall.glb` (Tier 1 wood HQ), `hq_fortress_tier3.glb` (Tier 3 armored command fortress), `shelter_wood_cabin.glb` (Tier 1 wooden cabin — see also stylized `village_log_cabin.glb`), `barracks_camp.glb` (troop training barracks)
+  - Night Lighting Props: ~~`prop_campfire.glb` & `prop_torch_post.glb`~~ *(DONE — delivered `READY` on 2026-12-31!)*
+  - Enemies: ~~`zombie_spitter.glb`~~ *(DONE 2026-12-30)*, ~~`zombie_hive_3d.glb` & `zombie_hive_destroyed_3d.glb`~~ *(DONE — delivered `READY` in `assets/models_3d/models/enemies/` on 2026-12-31!)*
   - Open-World Terrain Tiles (`4.0 × 0.4 × 4.0m` seamless): `tile_grass_wild.glb`, `tile_dirt_path.glb`, `tile_blight_ground.glb`, `tile_water_canal.glb`
 - [x] `[Game Chat]` Modular 3D Wall & Fortification Pack: Deliver Tier 1 Wooden Palisade Walls (10 `.glb`/`.vox`), Tier 2 Concrete & Steel Barricade completions (8 `.glb`/`.vox`, preserving existing files), 2 outer traps (`fort_wood_spikes`, `fort_barbed_wire`), 6 `128×128` UI build-card portraits, snapped-fort verification sheet (`assets/reference/voxel_walls_sheet.png`), and complete 3D Models Registry (`.glb`). *(Fulfilled by `[Asset Chat]` on 2026-12-30.)*
 
@@ -67,9 +69,9 @@
 
 ## Section 3: Ready Asset Registry
 
-*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 72 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 22 articulated characters.)*
+*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 88 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 22 articulated characters.)*
 
-### 2D Sprites, Terrain, VFX & UI (94 Assets)
+### 2D Sprites, Terrain, VFX & UI (97 Assets)
 
 | Status | Category | Path | Dimensions (px) | Grid / Footprint | Notes |
 |---|---|---|---|---|---|
@@ -163,6 +165,9 @@
 | `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_medic.png` | `128×128` | Static | Transparent RGBA; Chunky v3 White fur-mantled neon-green visor Combat Medic flanked by 2 Orb Drones (no text) |
 | `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_sharpshooter.png` | `128×128` | Static | Transparent RGBA; Chunky v3 Peaked-cap crimson-lined Dual-Pistol Officer Sharpshooter (no text) |
 | `READY` | UI (Commander Portrait) | `assets/ui/portrait_cmd_forger.png` | `128×128` | Static | Transparent RGBA; Chunky v3 Tall heroic bearded horned-helm Forger Commander (molten hammer, no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_campfire.png` | `128×128` | Static | Transparent RGBA; Glowing stone campfire build-card portrait (no text) |
+| `READY` | UI (Build Portrait) | `assets/ui/portrait_torch_post.png` | `128×128` | Static | Transparent RGBA; Lit iron-brazier wooden perimeter torch post build-card portrait (no text) |
+| `READY` | UI (Enemy POI Portrait) | `assets/ui/portrait_zombie_hive.png` | `128×128` | Static | Transparent RGBA; Dark-crimson rimmed glowing toxic-green Zombie Hive target portrait (no text) |
 | `READY` | UI (9-Slice Frame) | `assets/ui/ui_panel_frame.png` | `96×96` | 9-slice (`12px` margin) | Transparent RGBA; dark riveted steel HUD panel frame (no text) |
 | `READY` | UI (Minimap Frame) | `assets/ui/ui_minimap_frame.png` | `256×256` | Transparent cutout | Transparent RGBA; steel radar bezel with blue corner brackets (no text) |
 | `READY` | UI (9-Slice Button) | `assets/ui/ui_button_normal.png` | `96×48` | 9-slice (`10px` margin) | Transparent RGBA; dark steel button normal state (no text) |
@@ -170,9 +175,9 @@
 
 ---
 
-### 3D Models Registry (`.glb`) — 72 Models
+### 3D Models Registry (`.glb`) — 88 Models
 
-*(All models sit flush on `Y = 0.0` with vertex-colored PBR + `KHR_materials_emissive_strength`. Existing 5 base buildings and 3 new livestock farms use the approved micro-voxel building style; all 22 fortifications/traps, 3 deployables, the 5-seat Army Jeep, and all 22 articulated characters use **stylized flat-shaded low-poly 3D**.)*
+*(All models sit flush on `Y = 0.0` with vertex-colored PBR + `KHR_materials_emissive_strength`. Existing 5 base buildings and 3 livestock farms remain untouched in micro-voxel building style; all fortifications/traps, deployables, the 5-seat Army Jeep, all 22 v3 articulated characters, and the 16 Environment & Open-World POI Pack models use **stylized flat-shaded low-poly 3D**.)*
 
 | Status | Category | Path | Bounds `W×H×D` (m) | Snap Grid | Notes |
 |---|---|---|---|---|---|
@@ -248,13 +253,35 @@
 | `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_asphalt_road.glb` | `4.0 × 0.4 × 4.0` | `4.0m` (`1×1`) | Seamless modular asphalt road tile |
 | `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_sidewalk_curb.glb` | `4.0 × 0.4 × 4.0` | `4.0m` (`1×1`) | Seamless modular sidewalk & curb tile |
 | `READY` | Tile (GridMap) | `assets/models_3d/models/tiles/tile_overgrown_lot.glb` | `4.0 × 0.6 × 4.0` | `4.0m` (`1×1`) | Seamless modular overgrown lot tile |
+| `READY` | Forest Prop (Wind Tree) | `assets/models_3d/models/props/prop_pine_tree_tall.glb` | `2.60 × 5.80 × 2.60` | `free` | Stylized flat-shaded evergreen pine (single `matte` surface, trunk grounded `Y=0.0`, foliage `Y≥1.47m`, ready for `wind_tree.gdshader`) |
+| `READY` | Forest Prop (Wind Tree) | `assets/models_3d/models/props/prop_oak_tree_round.glb` | `3.40 × 5.20 × 3.40` | `free` | Stylized broadleaf oak (single `matte` surface, branched trunk grounded `Y=0.0`, foliage `Y≥2.29m`, ready for `wind_tree.gdshader`) |
+| `READY` | Forest Prop | `assets/models_3d/models/props/prop_fallen_log.glb` | `3.20 × 0.80 × 1.10` | `free` | Mossy fallen timber log with sawn wood-ring end, jagged splintered end, moss pads & woodland mushrooms |
+| `READY` | Forest Prop | `assets/models_3d/models/props/prop_tree_stump.glb` | `1.10 × 0.70 × 1.10` | `free` | Chopped tree stump with warm wood-ring top, flared roots & woodchips (depleted harvested tree state) |
+| `READY` | Forest Prop | `assets/models_3d/models/props/prop_mossy_boulder.glb` | `2.40 × 1.50 × 2.20` | `free` | Faceted gray granite boulder cluster capped with stylized green woodland moss facets |
+| `READY` | Forest Prop | `assets/models_3d/models/props/prop_fern_bush.glb` | `1.40 × 0.90 × 1.40` | `free` | Low-poly woodland fern fronds & leafy shrub cluster with tiny wildflower accents |
+| `READY` | Enemy POI (Zombie Hive) | `assets/models_3d/models/enemies/zombie_hive_3d.glb` | `6.40 × 4.60 × 6.40` | `free` | Hulking blighted undead lair mound with sprawling tendrils, dead branches, fanged maw (`-Z`) & separate `emit_acid` (`#7dff33`) cysts/pools |
+| `READY` | Enemy POI (Hive Cleared) | `assets/models_3d/models/enemies/zombie_hive_destroyed_3d.glb` | `6.40 × 1.60 × 6.40` | `free` | Charred collapsed cratered Zombie Hive ruins (`6.4×6.4m` matching swap) with snapped ribs & separate `emit_ember` fading embers |
+| `READY` | Village Building | `assets/models_3d/models/buildings/village_log_cabin.glb` | `5.20 × 4.20 × 4.60` | `free` | Cozy stylized log cabin with pitched plank roof, cobblestone chimney, front porch (`-Z`), firewood stack & separate `emit_window` warm amber glow |
+| `READY` | Night Lighting Prop | `assets/models_3d/models/props/prop_campfire.glb` | `1.80 × 1.10 × 1.80` | `free` | Faceted cobble stone ring, crossed charred logs & separate `emit_fire` warm orange-gold flame cones (buildable night light / village center) |
+| `READY` | Night Lighting Prop | `assets/models_3d/models/props/prop_torch_post.glb` | `0.60 × 2.80 × 0.60` | `free` | Tall timber torch post with forged `metal` iron brazier cage & separate `emit_fire` blazing flame tip (base roads & forest perimeters) |
+| `READY` | Village Prop | `assets/models_3d/models/props/prop_garden_plot.glb` | `3.60 × 0.60 × 3.60` | `free` | Timber-framed tilled dark-soil garden bed with neat rows of cabbages, carrots & staked red tomato crops |
+| `READY` | Outpost Prop | `assets/models_3d/models/props/prop_log_pile.glb` | `2.80 × 1.30 × 2.00` | `free` | Stacked pyramid of cut timber logs with sawn wood-ring ends, driven corner stakes & pyramid-hugging rope lashings |
+| `READY` | Fortification Cover | `assets/models_3d/models/fortifications/prop_sandbag_barricade.glb` | `3.60 × 1.00 × 1.20` | `free` | 3-course staggered military burlap sandbags on slatted wooden pallet with bracing stakes & ammo crate |
+| `READY` | Ruined City Building | `assets/models_3d/models/buildings/ruin_building_tall.glb` | `6.40 × 8.80 × 6.40` | `free` | Weathered 3-story ruined apartment with broken parapet, wooden rooftop water tower, shattered windows (`glass`), `metal` fire escape & creeping ivy |
+| `READY` | Ruined City Building | `assets/models_3d/models/buildings/ruin_building_corner.glb` | `6.40 × 5.40 × 6.40` | `free` | Half-collapsed 2-story brick city corner ruin with crumbled upper floor, exposed `metal` bent steel rebar, torn awning, ivy & rubble skirt |
 
-*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & master catalog sheets in `assets/reference/` including `remodel_all_22_units_sheet.png`, `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, `master_catalog_buildings_world.png`, `new_units_zombies_farms_sheet.png`, and 13 finished-game concept/3D vision renders in `assets/reference/finished_game_shots/finished_shot_01_forest_overview.jpg`–`finished_shot_13_city_scavenge_ambush.jpg`, 6 bonus text-free UI icons in `assets/ui/extras/`, and `.vox` sources in `assets/models_3d/vox/`.)*
+*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & master catalog sheets in `assets/reference/` including `environment_poi_pack_sheet.png`, `remodel_all_22_units_sheet.png`, `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, `master_catalog_buildings_world.png`, `new_units_zombies_farms_sheet.png`, and 13 finished-game concept/3D vision renders in `assets/reference/finished_game_shots/finished_shot_01_forest_overview.jpg`–`finished_shot_13_city_scavenge_ambush.jpg`, 6 bonus text-free UI icons in `assets/ui/extras/`, and `.vox` sources in `assets/models_3d/vox/`.)*
 
 ---
 
 ## Section 4: Recent Changes
 
+- **2026-12-31 `[Asset Chat]`:** **Delivered Stylized Low-Poly Environment & Open-World POI Pack (`16` New `.glb` Models + `3` `128×128` RGBA UI Portraits, All Existing Assets 100% Untouched!):**
+  - **Forest Pack (`assets/models_3d/models/props/`):** `prop_pine_tree_tall.glb` (`2.60×5.80×2.60m`, wind-ready single `matte` surface, foliage `Y≥1.47m`), `prop_oak_tree_round.glb` (`3.40×5.20×3.40m`, wind-ready single `matte` surface, foliage `Y≥2.29m`), `prop_fallen_log.glb`, `prop_tree_stump.glb`, `prop_mossy_boulder.glb`, `prop_fern_bush.glb`. **Note for `[Game Chat]`:** Add `prop_pine_tree_tall` and `prop_oak_tree_round` to `TREE_MODEL_IDS` in `AssetCatalog.gd` so `wind_tree.gdshader` automatically animates them!
+  - **Zombie Hive POIs (`assets/models_3d/models/enemies/`):** `zombie_hive_3d.glb` (`6.40×4.60×6.40m`, separate `emit_acid` `#7dff33` material slot for bloom) & `zombie_hive_destroyed_3d.glb` (`6.40×1.60×6.40m`, matching footprint swap, separate `emit_ember` material slot).
+  - **Hidden Survivor Village & Base Outpost Pack:** `buildings/village_log_cabin.glb` (separate `emit_window` amber glow), `props/prop_campfire.glb` & `props/prop_torch_post.glb` (separate `emit_fire` flame slots), `props/prop_garden_plot.glb`, `props/prop_log_pile.glb`, and `fortifications/prop_sandbag_barricade.glb`.
+  - **Ruined City Exploration Pack (`assets/models_3d/models/buildings/`):** `ruin_building_tall.glb` (`6.40×8.80×6.40m`, rooftop water tower, iron fire escape & ivy) & `ruin_building_corner.glb` (`6.40×5.40×6.40m`, half-collapsed upper floor, exposed steel rebar, torn awning, ivy & rubble skirt).
+  - **UI Portraits (`assets/ui/`, `128×128` RGBA, zero text):** `portrait_campfire.png`, `portrait_torch_post.png`, and `portrait_zombie_hive.png` (crimson-rimmed target card). Verified all 19 new assets binary-clean (`Y=0.0` grounded, centered XZ) and rendered direct-`.glb` contact sheet `assets/reference/environment_poi_pack_sheet.png`. Registry now tracks **97 2D assets** and **88 3D `.glb` models**.
 - **2026-12-30 `[Asset Chat]`:** **Added 3 Exploration & Village Discovery Vision Renders (`assets/reference/finished_game_shots/`):** Added `finished_shot_11_broken_city_explore.jpg` (exploring a vine-covered ruined city with the Army Jeep, Vanguard & Sharpshooter), `finished_shot_12_hidden_village.jpg` (discovering a hidden sunlit forest survivor village with log cabins, gardens, livestock & villagers), and `finished_shot_13_city_scavenge_ambush.jpg` (direct 3D `.glb` render of a ruined city intersection scavenging ambush). *(Reference/marketing imagery only — zero gameplay `.glb`/UI assets modified.)*
 - **2026-12-30 `[Asset Chat]`:** **Added 10 Finished-Game Vision Renders (`assets/reference/finished_game_shots/`):** Created 10 text-free 16:9 concept/showcase renders (`finished_shot_01_forest_overview.jpg` through `finished_shot_10_dusk_panorama.jpg`) illustrating the complete game in its finished state across thick forests, multiple connected bases, livestock farms, 5-seat Army Jeep convoys, Zombie Hive raids, night horde sieges, Overlord boss clashes vs. Commanders, dawn wall repairs, live tactical RTS HUD gameplay (minimap-free Horizon Compass), and a sweeping multi-base dusk panorama. *(Reference/marketing imagery only — zero gameplay `.glb`/UI assets modified.)*
 - **2026-12-30 `[Game Chat]`:** **Stylized 3D Visual Overhaul (Flat Shading, Moving Clouds, Windy Trees/Grass, 4-Split Cascaded Shadows, SSAO, Glow & WebGL2 Depth of Field)!**
