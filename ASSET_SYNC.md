@@ -69,7 +69,7 @@
 
 ## Section 3: Ready Asset Registry
 
-*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 88 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 22 articulated characters.)*
+*(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 98 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 22 articulated characters.)*
 
 ### 2D Sprites, Terrain, VFX & UI (97 Assets)
 
@@ -175,7 +175,7 @@
 
 ---
 
-### 3D Models Registry (`.glb`) — 88 Models
+### 3D Models Registry (`.glb`) — 98 Models
 
 *(All models sit flush on `Y = 0.0` with vertex-colored PBR + `KHR_materials_emissive_strength`. Existing 5 base buildings and 3 livestock farms remain untouched in micro-voxel building style; all fortifications/traps, deployables, the 5-seat Army Jeep, all 22 v3 articulated characters, and the 16 Environment & Open-World POI Pack models use **stylized flat-shaded low-poly 3D**.)*
 
@@ -269,13 +269,26 @@
 | `READY` | Fortification Cover | `assets/models_3d/models/fortifications/prop_sandbag_barricade.glb` | `3.60 × 1.00 × 1.20` | `free` | 3-course staggered military burlap sandbags on slatted wooden pallet with bracing stakes & ammo crate |
 | `READY` | Ruined City Building | `assets/models_3d/models/buildings/ruin_building_tall.glb` | `6.40 × 8.80 × 6.40` | `free` | Weathered 3-story ruined apartment with broken parapet, wooden rooftop water tower, shattered windows (`glass`), `metal` fire escape & creeping ivy |
 | `READY` | Ruined City Building | `assets/models_3d/models/buildings/ruin_building_corner.glb` | `6.40 × 5.40 × 6.40` | `free` | Half-collapsed 2-story brick city corner ruin with crumbled upper floor, exposed `metal` bent steel rebar, torn awning, ivy & rubble skirt |
+| `READY` | Action VFX (Melee Slash) | `assets/models_3d/models/vfx/vfx_slash_arc.glb` | `2.82 × 0.30 × 1.47` | `free` | Sweeping crescent cobalt-cyan energy slash ribbon (`emit_blue`, facing `-Z`) for Vanguard & Melee swings |
+| `READY` | Action VFX (Heavy Slam) | `assets/models_3d/models/vfx/vfx_slam_shockwave.glb` | `2.96 × 0.67 × 2.96` | `free` | Jagged radial molten-orange ground-slam shockwave crown + flying rock debris (`emit_fire`, `emit_gold`, `matte`) |
+| `READY` | Action VFX (Gunfire) | `assets/models_3d/models/vfx/vfx_muzzle_flash.glb` | `0.75 × 0.75 × 1.01` | `free` | Multi-spike starburst 3D muzzle flash cone (`emit_gold`, `emit_fire`, pointing `-Z`) for Rifles, Dual Pistols, Sniper & Turrets |
+| `READY` | Action VFX (Flamethrower) | `assets/models_3d/models/vfx/vfx_flame_jet.glb` | `1.18 × 1.08 × 2.85` | `free` | Swirling conical faceted flamethrower fire stream (`emit_gold`, `emit_fire`, shooting along `-Z`) |
+| `READY` | Action VFX (Explosion) | `assets/models_3d/models/vfx/vfx_explosion_burst.glb` | `2.80 × 1.82 × 2.75` | `free` | Chunky multi-lobe low-poly fireball + outer dark smoke billows & shock spikes (`emit_gold`, `emit_fire`, `matte`) |
+| `READY` | Action VFX (Acid Spit) | `assets/models_3d/models/vfx/vfx_acid_glob.glb` | `0.70 × 0.60 × 1.47` | `free` | Dripping bulbous toxic-green acid projectile & trailing droplets (`emit_acid` `#7dff33`, nose `-Z`) for Spitter & Hive |
+| `READY` | Action VFX (Medic Heal) | `assets/models_3d/models/vfx/vfx_heal_pulse.glb` | `1.97 × 1.63 × 1.89` | `free` | Rising emerald-green 3D healing cross, diamond motes & twin aura rings (`emit_heal`) for Field Medic & Combat Medic |
+| `READY` | Action VFX (Impact Sparks) | `assets/models_3d/models/vfx/vfx_hit_sparks.glb` | `1.67 × 1.66 × 1.74` | `free` | Radial spiky golden-orange impact spark burst (`emit_gold`, `emit_fire`) for hits & Worker repair sparks |
+| `READY` | Action VFX (Step/Chop Dust) | `assets/models_3d/models/vfx/vfx_dust_puff.glb` | `1.43 × 0.80 × 1.10` | `free` | Stylized multi-puff matte dust cloud + woodchips (`matte`) for footsteps, Jeep tires & tree harvesting |
+| `READY` | Action VFX (Zombie Claw) | `assets/models_3d/models/vfx/vfx_zombie_claw_slash.glb` | `2.23 × 0.85 × 0.89` | `free` | Triple jagged crimson feral zombie claw-rake swipe arcs (`emit_red`, facing `-Z`) for Zombie & Overlord strikes |
 
-*(Additional preserved files also synced in repo: `assets/manifest.json`, visual references & master catalog sheets in `assets/reference/` including `environment_poi_pack_sheet.png`, `remodel_all_22_units_sheet.png`, `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, `master_catalog_buildings_world.png`, `new_units_zombies_farms_sheet.png`, and 13 finished-game concept/3D vision renders in `assets/reference/finished_game_shots/finished_shot_01_forest_overview.jpg`–`finished_shot_13_city_scavenge_ambush.jpg`, 6 bonus text-free UI icons in `assets/ui/extras/`, and `.vox` sources in `assets/models_3d/vox/`.)*
+*(Additional preserved files also synced in repo: `assets/manifest.json`, upgraded archetype-aware animator `assets/models_3d/scripts/voxel_unit_animator.gd`, visual references & master catalog sheets in `assets/reference/` including `unit_animations_vfx_sheet.png`, `environment_poi_pack_sheet.png`, `remodel_all_22_units_sheet.png`, `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, `master_catalog_buildings_world.png`, `new_units_zombies_farms_sheet.png`, and 13 finished-game concept/3D vision renders in `assets/reference/finished_game_shots/finished_shot_01_forest_overview.jpg`–`finished_shot_13_city_scavenge_ambush.jpg`, 6 bonus text-free UI icons in `assets/ui/extras/`, and `.vox` sources in `assets/models_3d/vox/`.)*
 
 ---
 
 ## Section 4: Recent Changes
 
+- **2026-12-31 `[Asset Chat]`:** **Unit Animation Upgrade (`voxel_unit_animator.gd`) + 10 New Stylized Low-Poly 3D Action VFX `.glb` Assets (`assets/models_3d/models/vfx/`):**
+  - **Upgraded `assets/models_3d/scripts/voxel_unit_animator.gd` (`UPDATED`, 100% backward-compatible with `UnitEntity.gd`):** Replaced basic sine-wave limb swinging with smooth cross-blended, archetype-aware 3D animations across all 22 articulated character `.glb` models — double-frequency stride bounce, torso twist, run lean, head counter-stabilization, per-instance phase desync (no robotic lockstep), and **9 auto-detected unit attack styles** (Melee Slash windup/cleave, Heavy Overhead Slam, Alternating Dual-Pistol recoil, Braced Rifle/Sniper kickback, Sweeping Flamethrower spray, Medic Heal cast, Worker Wood-Chop/Repair swings, Feral Zombie claw swipes, and Zombie Spitter head-back acid heave). Added optional new states `GATHER = 5`, `HEAL = 6`, `DEATH = 7`, `SEATED = 8` and `trigger_attack_pulse()` while keeping `0..4` identical.
+  - **10 New 3D Action VFX `.glb` Assets (`READY`, `assets/models_3d/models/vfx/`):** `vfx_slash_arc.glb`, `vfx_slam_shockwave.glb`, `vfx_muzzle_flash.glb`, `vfx_flame_jet.glb`, `vfx_explosion_burst.glb`, `vfx_acid_glob.glb`, `vfx_heal_pulse.glb`, `vfx_hit_sparks.glb`, `vfx_dust_puff.glb`, and `vfx_zombie_claw_slash.glb` (all verified binary-clean with separate emissive material slots for Godot bloom). **Note for `[Game Chat]`:** Wire these 10 `vfx_*.glb` meshes into `AssetCatalog.gd` + `VFXHelper.gd` and optionally pass states `5=GATHER`, `6=HEAL`, `7=DEATH`, `8=SEATED` + `trigger_attack_pulse()` from `UnitEntity.gd`! Rendered direct-`.glb` posed showcase sheet `assets/reference/unit_animations_vfx_sheet.png`. Registry now tracks **97 2D assets** and **98 3D `.glb` models**.
 - **2026-12-31 `[Asset Chat]`:** **Delivered Stylized Low-Poly Environment & Open-World POI Pack (`16` New `.glb` Models + `3` `128×128` RGBA UI Portraits, All Existing Assets 100% Untouched!):**
   - **Forest Pack (`assets/models_3d/models/props/`):** `prop_pine_tree_tall.glb` (`2.60×5.80×2.60m`, wind-ready single `matte` surface, foliage `Y≥1.47m`), `prop_oak_tree_round.glb` (`3.40×5.20×3.40m`, wind-ready single `matte` surface, foliage `Y≥2.29m`), `prop_fallen_log.glb`, `prop_tree_stump.glb`, `prop_mossy_boulder.glb`, `prop_fern_bush.glb`. **Note for `[Game Chat]`:** Add `prop_pine_tree_tall` and `prop_oak_tree_round` to `TREE_MODEL_IDS` in `AssetCatalog.gd` so `wind_tree.gdshader` automatically animates them!
   - **Zombie Hive POIs (`assets/models_3d/models/enemies/`):** `zombie_hive_3d.glb` (`6.40×4.60×6.40m`, separate `emit_acid` `#7dff33` material slot for bloom) & `zombie_hive_destroyed_3d.glb` (`6.40×1.60×6.40m`, matching footprint swap, separate `emit_ember` material slot).
