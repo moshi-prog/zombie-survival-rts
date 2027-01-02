@@ -1,0 +1,335 @@
+{
+  "format": "2.5d_pixel_spritesheet_v1",
+  "description": "Multi-directional 2.5D pixel-art sprite sheets with matching OpenGL tangent-space normal maps and emission masks baked from the 22 articulated 3D character .glb models.",
+  "sheet_size": [
+    1920,
+    768
+  ],
+  "cell_size": [
+    96,
+    96
+  ],
+  "hframes": 20,
+  "vframes": 8,
+  "orthographic_pitch_deg": 25.0,
+  "world_half_height_m": 2.16,
+  "world_center_y_m": 1.66,
+  "pixels_per_meter": 22.22,
+  "feet_anchor_px": [
+    48,
+    81
+  ],
+  "normal_map_convention": "OpenGL (+X right, +Y up, +Z out toward camera; Godot 4 StandardMaterial3D default)",
+  "directions": [
+    {
+      "row": 0,
+      "name": "S",
+      "camera_yaw_deg": 180
+    },
+    {
+      "row": 1,
+      "name": "SW",
+      "camera_yaw_deg": 225
+    },
+    {
+      "row": 2,
+      "name": "W",
+      "camera_yaw_deg": 270
+    },
+    {
+      "row": 3,
+      "name": "NW",
+      "camera_yaw_deg": 315
+    },
+    {
+      "row": 4,
+      "name": "N",
+      "camera_yaw_deg": 0
+    },
+    {
+      "row": 5,
+      "name": "NE",
+      "camera_yaw_deg": 45
+    },
+    {
+      "row": 6,
+      "name": "E",
+      "camera_yaw_deg": 90
+    },
+    {
+      "row": 7,
+      "name": "SE",
+      "camera_yaw_deg": 135
+    }
+  ],
+  "clips": {
+    "idle": {
+      "start": 0,
+      "count": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "start": 4,
+      "count": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "attack": {
+      "start": 10,
+      "count": 6,
+      "fps": 11,
+      "loop": true
+    },
+    "death": {
+      "start": 16,
+      "count": 4,
+      "fps": 8,
+      "loop": false
+    }
+  },
+  "units": [
+    {
+      "id": "char_scavenger_worker",
+      "archetype": "worker_chop",
+      "is_zombie": false,
+      "height_m": 1.93,
+      "albedo": "assets/sprites_25d/units/char_scavenger_worker_albedo.png",
+      "normal": "assets/sprites_25d/units/char_scavenger_worker_normal.png",
+      "emission": "assets/sprites_25d/units/char_scavenger_worker_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "char_survivor_scout",
+      "archetype": "rifle_burst",
+      "is_zombie": false,
+      "height_m": 1.9,
+      "albedo": "assets/sprites_25d/units/char_survivor_scout_albedo.png",
+      "normal": "assets/sprites_25d/units/char_survivor_scout_normal.png",
+      "emission": "assets/sprites_25d/units/char_survivor_scout_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "char_wall_guard",
+      "archetype": "rifle_burst",
+      "is_zombie": false,
+      "height_m": 1.92,
+      "albedo": "assets/sprites_25d/units/char_wall_guard_albedo.png",
+      "normal": "assets/sprites_25d/units/char_wall_guard_normal.png",
+      "emission": "assets/sprites_25d/units/char_wall_guard_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "char_melee_machete",
+      "archetype": "melee_slash",
+      "is_zombie": false,
+      "height_m": 1.94,
+      "albedo": "assets/sprites_25d/units/char_melee_machete_albedo.png",
+      "normal": "assets/sprites_25d/units/char_melee_machete_normal.png",
+      "emission": "assets/sprites_25d/units/char_melee_machete_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "char_field_medic",
+      "archetype": "heal_cast",
+      "is_zombie": false,
+      "height_m": 1.88,
+      "albedo": "assets/sprites_25d/units/char_field_medic_albedo.png",
+      "normal": "assets/sprites_25d/units/char_field_medic_normal.png",
+      "emission": "assets/sprites_25d/units/char_field_medic_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "char_grenadier",
+      "archetype": "rifle_burst",
+      "is_zombie": false,
+      "height_m": 1.93,
+      "albedo": "assets/sprites_25d/units/char_grenadier_albedo.png",
+      "normal": "assets/sprites_25d/units/char_grenadier_normal.png",
+      "emission": "assets/sprites_25d/units/char_grenadier_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "char_sniper",
+      "archetype": "rifle_burst",
+      "is_zombie": false,
+      "height_m": 1.92,
+      "albedo": "assets/sprites_25d/units/char_sniper_albedo.png",
+      "normal": "assets/sprites_25d/units/char_sniper_normal.png",
+      "emission": "assets/sprites_25d/units/char_sniper_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "char_flamethrower",
+      "archetype": "flamethrower",
+      "is_zombie": false,
+      "height_m": 1.93,
+      "albedo": "assets/sprites_25d/units/char_flamethrower_albedo.png",
+      "normal": "assets/sprites_25d/units/char_flamethrower_normal.png",
+      "emission": "assets/sprites_25d/units/char_flamethrower_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "cmd_vanguard",
+      "archetype": "melee_slash",
+      "is_zombie": false,
+      "height_m": 2.22,
+      "albedo": "assets/sprites_25d/units/cmd_vanguard_albedo.png",
+      "normal": "assets/sprites_25d/units/cmd_vanguard_normal.png",
+      "emission": "assets/sprites_25d/units/cmd_vanguard_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "cmd_vanguard_chainsword",
+      "archetype": "melee_slash",
+      "is_zombie": false,
+      "height_m": 2.22,
+      "albedo": "assets/sprites_25d/units/cmd_vanguard_chainsword_albedo.png",
+      "normal": "assets/sprites_25d/units/cmd_vanguard_chainsword_normal.png",
+      "emission": "assets/sprites_25d/units/cmd_vanguard_chainsword_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "cmd_engineer",
+      "archetype": "heavy_slam",
+      "is_zombie": false,
+      "height_m": 2.19,
+      "albedo": "assets/sprites_25d/units/cmd_engineer_albedo.png",
+      "normal": "assets/sprites_25d/units/cmd_engineer_normal.png",
+      "emission": "assets/sprites_25d/units/cmd_engineer_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "cmd_medic",
+      "archetype": "heal_cast",
+      "is_zombie": false,
+      "height_m": 2.01,
+      "albedo": "assets/sprites_25d/units/cmd_medic_albedo.png",
+      "normal": "assets/sprites_25d/units/cmd_medic_normal.png",
+      "emission": "assets/sprites_25d/units/cmd_medic_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "cmd_sharpshooter",
+      "archetype": "dual_pistol",
+      "is_zombie": false,
+      "height_m": 2.03,
+      "albedo": "assets/sprites_25d/units/cmd_sharpshooter_albedo.png",
+      "normal": "assets/sprites_25d/units/cmd_sharpshooter_normal.png",
+      "emission": "assets/sprites_25d/units/cmd_sharpshooter_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "cmd_forger",
+      "archetype": "heavy_slam",
+      "is_zombie": false,
+      "height_m": 2.34,
+      "albedo": "assets/sprites_25d/units/cmd_forger_albedo.png",
+      "normal": "assets/sprites_25d/units/cmd_forger_normal.png",
+      "emission": "assets/sprites_25d/units/cmd_forger_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "zombie_shambler",
+      "archetype": "zombie_claw",
+      "is_zombie": true,
+      "height_m": 1.84,
+      "albedo": "assets/sprites_25d/units/zombie_shambler_albedo.png",
+      "normal": "assets/sprites_25d/units/zombie_shambler_normal.png",
+      "emission": "assets/sprites_25d/units/zombie_shambler_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "zombie_runner",
+      "archetype": "zombie_claw",
+      "is_zombie": true,
+      "height_m": 1.76,
+      "albedo": "assets/sprites_25d/units/zombie_runner_albedo.png",
+      "normal": "assets/sprites_25d/units/zombie_runner_normal.png",
+      "emission": "assets/sprites_25d/units/zombie_runner_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "zombie_riot_brute",
+      "archetype": "zombie_claw",
+      "is_zombie": true,
+      "height_m": 2.28,
+      "albedo": "assets/sprites_25d/units/zombie_riot_brute_albedo.png",
+      "normal": "assets/sprites_25d/units/zombie_riot_brute_normal.png",
+      "emission": "assets/sprites_25d/units/zombie_riot_brute_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "zombie_spitter",
+      "archetype": "zombie_spit",
+      "is_zombie": true,
+      "height_m": 1.76,
+      "albedo": "assets/sprites_25d/units/zombie_spitter_albedo.png",
+      "normal": "assets/sprites_25d/units/zombie_spitter_normal.png",
+      "emission": "assets/sprites_25d/units/zombie_spitter_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "zombie_stitched_hulk",
+      "archetype": "heavy_slam",
+      "is_zombie": true,
+      "height_m": 2.23,
+      "albedo": "assets/sprites_25d/units/zombie_stitched_hulk_albedo.png",
+      "normal": "assets/sprites_25d/units/zombie_stitched_hulk_normal.png",
+      "emission": "assets/sprites_25d/units/zombie_stitched_hulk_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "zombie_bone_brute",
+      "archetype": "heavy_slam",
+      "is_zombie": true,
+      "height_m": 2.25,
+      "albedo": "assets/sprites_25d/units/zombie_bone_brute_albedo.png",
+      "normal": "assets/sprites_25d/units/zombie_bone_brute_normal.png",
+      "emission": "assets/sprites_25d/units/zombie_bone_brute_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "zombie_claw_mutant",
+      "archetype": "zombie_claw",
+      "is_zombie": true,
+      "height_m": 2.07,
+      "albedo": "assets/sprites_25d/units/zombie_claw_mutant_albedo.png",
+      "normal": "assets/sprites_25d/units/zombie_claw_mutant_normal.png",
+      "emission": "assets/sprites_25d/units/zombie_claw_mutant_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    },
+    {
+      "id": "cmd_zombie_overlord",
+      "archetype": "heavy_slam",
+      "is_zombie": true,
+      "height_m": 2.84,
+      "albedo": "assets/sprites_25d/units/cmd_zombie_overlord_albedo.png",
+      "normal": "assets/sprites_25d/units/cmd_zombie_overlord_normal.png",
+      "emission": "assets/sprites_25d/units/cmd_zombie_overlord_emission.png",
+      "has_emission": true,
+      "clipped_cells": 0
+    }
+  ]
+}
