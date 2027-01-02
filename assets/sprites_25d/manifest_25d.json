@@ -1,5 +1,5 @@
 {
-  "format": "2.5d_pixel_spritesheet_v1",
+  "format": "2.5d_pixel_spritesheet_v2",
   "description": "Multi-directional 2.5D pixel-art sprite sheets with matching OpenGL tangent-space normal maps and emission masks baked from the 22 articulated 3D character .glb models.",
   "sheet_size": [
     1920,
@@ -109,7 +109,46 @@
       "normal": "assets/sprites_25d/units/char_survivor_scout_normal.png",
       "emission": "assets/sprites_25d/units/char_survivor_scout_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "ranged_extension": {
+        "albedo": "assets/sprites_25d/units/char_survivor_scout_ranged_albedo.png",
+        "normal": "assets/sprites_25d/units/char_survivor_scout_ranged_normal.png",
+        "emission": "assets/sprites_25d/units/char_survivor_scout_ranged_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "clipped_cells": 0,
+        "clips": {
+          "aim_idle": {
+            "start": 0,
+            "count": 4,
+            "fps": 6,
+            "loop": true
+          },
+          "walk_aim": {
+            "start": 4,
+            "count": 6,
+            "fps": 10,
+            "loop": true
+          },
+          "shoot": {
+            "start": 10,
+            "count": 6,
+            "fps": 14,
+            "loop": true
+          },
+          "reload": {
+            "start": 16,
+            "count": 4,
+            "fps": 8,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "char_wall_guard",
@@ -120,7 +159,46 @@
       "normal": "assets/sprites_25d/units/char_wall_guard_normal.png",
       "emission": "assets/sprites_25d/units/char_wall_guard_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "ranged_extension": {
+        "albedo": "assets/sprites_25d/units/char_wall_guard_ranged_albedo.png",
+        "normal": "assets/sprites_25d/units/char_wall_guard_ranged_normal.png",
+        "emission": "assets/sprites_25d/units/char_wall_guard_ranged_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "clipped_cells": 0,
+        "clips": {
+          "aim_idle": {
+            "start": 0,
+            "count": 4,
+            "fps": 6,
+            "loop": true
+          },
+          "walk_aim": {
+            "start": 4,
+            "count": 6,
+            "fps": 10,
+            "loop": true
+          },
+          "shoot": {
+            "start": 10,
+            "count": 6,
+            "fps": 14,
+            "loop": true
+          },
+          "reload": {
+            "start": 16,
+            "count": 4,
+            "fps": 8,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "char_melee_machete",
@@ -142,7 +220,46 @@
       "normal": "assets/sprites_25d/units/char_field_medic_normal.png",
       "emission": "assets/sprites_25d/units/char_field_medic_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "ranged_extension": {
+        "albedo": "assets/sprites_25d/units/char_field_medic_ranged_albedo.png",
+        "normal": "assets/sprites_25d/units/char_field_medic_ranged_normal.png",
+        "emission": "assets/sprites_25d/units/char_field_medic_ranged_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "clipped_cells": 0,
+        "clips": {
+          "aim_idle": {
+            "start": 0,
+            "count": 4,
+            "fps": 6,
+            "loop": true
+          },
+          "walk_aim": {
+            "start": 4,
+            "count": 6,
+            "fps": 10,
+            "loop": true
+          },
+          "shoot": {
+            "start": 10,
+            "count": 6,
+            "fps": 14,
+            "loop": true
+          },
+          "reload": {
+            "start": 16,
+            "count": 4,
+            "fps": 8,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "char_grenadier",
@@ -153,7 +270,46 @@
       "normal": "assets/sprites_25d/units/char_grenadier_normal.png",
       "emission": "assets/sprites_25d/units/char_grenadier_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "ranged_extension": {
+        "albedo": "assets/sprites_25d/units/char_grenadier_ranged_albedo.png",
+        "normal": "assets/sprites_25d/units/char_grenadier_ranged_normal.png",
+        "emission": "assets/sprites_25d/units/char_grenadier_ranged_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "clipped_cells": 0,
+        "clips": {
+          "aim_idle": {
+            "start": 0,
+            "count": 4,
+            "fps": 6,
+            "loop": true
+          },
+          "walk_aim": {
+            "start": 4,
+            "count": 6,
+            "fps": 10,
+            "loop": true
+          },
+          "shoot": {
+            "start": 10,
+            "count": 6,
+            "fps": 14,
+            "loop": true
+          },
+          "reload": {
+            "start": 16,
+            "count": 4,
+            "fps": 8,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "char_sniper",
@@ -164,7 +320,46 @@
       "normal": "assets/sprites_25d/units/char_sniper_normal.png",
       "emission": "assets/sprites_25d/units/char_sniper_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "ranged_extension": {
+        "albedo": "assets/sprites_25d/units/char_sniper_ranged_albedo.png",
+        "normal": "assets/sprites_25d/units/char_sniper_ranged_normal.png",
+        "emission": "assets/sprites_25d/units/char_sniper_ranged_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "clipped_cells": 0,
+        "clips": {
+          "aim_idle": {
+            "start": 0,
+            "count": 4,
+            "fps": 6,
+            "loop": true
+          },
+          "walk_aim": {
+            "start": 4,
+            "count": 6,
+            "fps": 10,
+            "loop": true
+          },
+          "shoot": {
+            "start": 10,
+            "count": 6,
+            "fps": 14,
+            "loop": true
+          },
+          "reload": {
+            "start": 16,
+            "count": 4,
+            "fps": 8,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "char_flamethrower",
@@ -175,7 +370,46 @@
       "normal": "assets/sprites_25d/units/char_flamethrower_normal.png",
       "emission": "assets/sprites_25d/units/char_flamethrower_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "ranged_extension": {
+        "albedo": "assets/sprites_25d/units/char_flamethrower_ranged_albedo.png",
+        "normal": "assets/sprites_25d/units/char_flamethrower_ranged_normal.png",
+        "emission": "assets/sprites_25d/units/char_flamethrower_ranged_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "clipped_cells": 0,
+        "clips": {
+          "aim_idle": {
+            "start": 0,
+            "count": 4,
+            "fps": 6,
+            "loop": true
+          },
+          "walk_aim": {
+            "start": 4,
+            "count": 6,
+            "fps": 10,
+            "loop": true
+          },
+          "shoot": {
+            "start": 10,
+            "count": 6,
+            "fps": 14,
+            "loop": true
+          },
+          "reload": {
+            "start": 16,
+            "count": 4,
+            "fps": 8,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "cmd_vanguard",
@@ -219,7 +453,46 @@
       "normal": "assets/sprites_25d/units/cmd_medic_normal.png",
       "emission": "assets/sprites_25d/units/cmd_medic_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "ranged_extension": {
+        "albedo": "assets/sprites_25d/units/cmd_medic_ranged_albedo.png",
+        "normal": "assets/sprites_25d/units/cmd_medic_ranged_normal.png",
+        "emission": "assets/sprites_25d/units/cmd_medic_ranged_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "clipped_cells": 0,
+        "clips": {
+          "aim_idle": {
+            "start": 0,
+            "count": 4,
+            "fps": 6,
+            "loop": true
+          },
+          "walk_aim": {
+            "start": 4,
+            "count": 6,
+            "fps": 10,
+            "loop": true
+          },
+          "shoot": {
+            "start": 10,
+            "count": 6,
+            "fps": 14,
+            "loop": true
+          },
+          "reload": {
+            "start": 16,
+            "count": 4,
+            "fps": 8,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "cmd_sharpshooter",
@@ -230,7 +503,46 @@
       "normal": "assets/sprites_25d/units/cmd_sharpshooter_normal.png",
       "emission": "assets/sprites_25d/units/cmd_sharpshooter_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "ranged_extension": {
+        "albedo": "assets/sprites_25d/units/cmd_sharpshooter_ranged_albedo.png",
+        "normal": "assets/sprites_25d/units/cmd_sharpshooter_ranged_normal.png",
+        "emission": "assets/sprites_25d/units/cmd_sharpshooter_ranged_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "clipped_cells": 0,
+        "clips": {
+          "aim_idle": {
+            "start": 0,
+            "count": 4,
+            "fps": 6,
+            "loop": true
+          },
+          "walk_aim": {
+            "start": 4,
+            "count": 6,
+            "fps": 10,
+            "loop": true
+          },
+          "shoot": {
+            "start": 10,
+            "count": 6,
+            "fps": 14,
+            "loop": true
+          },
+          "reload": {
+            "start": 16,
+            "count": 4,
+            "fps": 8,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "cmd_forger",
@@ -252,7 +564,48 @@
       "normal": "assets/sprites_25d/units/zombie_shambler_normal.png",
       "emission": "assets/sprites_25d/units/zombie_shambler_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "gore_extension": {
+        "albedo": "assets/sprites_25d/units/zombie_shambler_gore_albedo.png",
+        "normal": "assets/sprites_25d/units/zombie_shambler_gore_normal.png",
+        "emission": "assets/sprites_25d/units/zombie_shambler_gore_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": false,
+        "is_toxic_acid": false,
+        "gib_palette": "green",
+        "clipped_cells": 0,
+        "clips": {
+          "hit_flinch": {
+            "start": 0,
+            "count": 3,
+            "fps": 14,
+            "loop": false
+          },
+          "death_torso_blowapart": {
+            "start": 3,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_headshot_pop": {
+            "start": 9,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_limb_tear": {
+            "start": 15,
+            "count": 5,
+            "fps": 11,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "zombie_runner",
@@ -263,7 +616,48 @@
       "normal": "assets/sprites_25d/units/zombie_runner_normal.png",
       "emission": "assets/sprites_25d/units/zombie_runner_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "gore_extension": {
+        "albedo": "assets/sprites_25d/units/zombie_runner_gore_albedo.png",
+        "normal": "assets/sprites_25d/units/zombie_runner_gore_normal.png",
+        "emission": "assets/sprites_25d/units/zombie_runner_gore_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": false,
+        "is_toxic_acid": false,
+        "gib_palette": "green",
+        "clipped_cells": 0,
+        "clips": {
+          "hit_flinch": {
+            "start": 0,
+            "count": 3,
+            "fps": 14,
+            "loop": false
+          },
+          "death_torso_blowapart": {
+            "start": 3,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_headshot_pop": {
+            "start": 9,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_limb_tear": {
+            "start": 15,
+            "count": 5,
+            "fps": 11,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "zombie_riot_brute",
@@ -274,7 +668,48 @@
       "normal": "assets/sprites_25d/units/zombie_riot_brute_normal.png",
       "emission": "assets/sprites_25d/units/zombie_riot_brute_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "gore_extension": {
+        "albedo": "assets/sprites_25d/units/zombie_riot_brute_gore_albedo.png",
+        "normal": "assets/sprites_25d/units/zombie_riot_brute_gore_normal.png",
+        "emission": "assets/sprites_25d/units/zombie_riot_brute_gore_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": false,
+        "is_toxic_acid": false,
+        "gib_palette": "green",
+        "clipped_cells": 0,
+        "clips": {
+          "hit_flinch": {
+            "start": 0,
+            "count": 3,
+            "fps": 14,
+            "loop": false
+          },
+          "death_torso_blowapart": {
+            "start": 3,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_headshot_pop": {
+            "start": 9,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_limb_tear": {
+            "start": 15,
+            "count": 5,
+            "fps": 11,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "zombie_spitter",
@@ -285,7 +720,48 @@
       "normal": "assets/sprites_25d/units/zombie_spitter_normal.png",
       "emission": "assets/sprites_25d/units/zombie_spitter_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "gore_extension": {
+        "albedo": "assets/sprites_25d/units/zombie_spitter_gore_albedo.png",
+        "normal": "assets/sprites_25d/units/zombie_spitter_gore_normal.png",
+        "emission": "assets/sprites_25d/units/zombie_spitter_gore_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": true,
+        "is_toxic_acid": true,
+        "gib_palette": "green",
+        "clipped_cells": 0,
+        "clips": {
+          "hit_flinch": {
+            "start": 0,
+            "count": 3,
+            "fps": 14,
+            "loop": false
+          },
+          "death_torso_blowapart": {
+            "start": 3,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_headshot_pop": {
+            "start": 9,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_limb_tear": {
+            "start": 15,
+            "count": 5,
+            "fps": 11,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "zombie_stitched_hulk",
@@ -296,7 +772,48 @@
       "normal": "assets/sprites_25d/units/zombie_stitched_hulk_normal.png",
       "emission": "assets/sprites_25d/units/zombie_stitched_hulk_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "gore_extension": {
+        "albedo": "assets/sprites_25d/units/zombie_stitched_hulk_gore_albedo.png",
+        "normal": "assets/sprites_25d/units/zombie_stitched_hulk_gore_normal.png",
+        "emission": "assets/sprites_25d/units/zombie_stitched_hulk_gore_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": false,
+        "is_toxic_acid": false,
+        "gib_palette": "gray",
+        "clipped_cells": 0,
+        "clips": {
+          "hit_flinch": {
+            "start": 0,
+            "count": 3,
+            "fps": 14,
+            "loop": false
+          },
+          "death_torso_blowapart": {
+            "start": 3,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_headshot_pop": {
+            "start": 9,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_limb_tear": {
+            "start": 15,
+            "count": 5,
+            "fps": 11,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "zombie_bone_brute",
@@ -307,7 +824,48 @@
       "normal": "assets/sprites_25d/units/zombie_bone_brute_normal.png",
       "emission": "assets/sprites_25d/units/zombie_bone_brute_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "gore_extension": {
+        "albedo": "assets/sprites_25d/units/zombie_bone_brute_gore_albedo.png",
+        "normal": "assets/sprites_25d/units/zombie_bone_brute_gore_normal.png",
+        "emission": "assets/sprites_25d/units/zombie_bone_brute_gore_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": false,
+        "is_toxic_acid": false,
+        "gib_palette": "gray",
+        "clipped_cells": 0,
+        "clips": {
+          "hit_flinch": {
+            "start": 0,
+            "count": 3,
+            "fps": 14,
+            "loop": false
+          },
+          "death_torso_blowapart": {
+            "start": 3,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_headshot_pop": {
+            "start": 9,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_limb_tear": {
+            "start": 15,
+            "count": 5,
+            "fps": 11,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "zombie_claw_mutant",
@@ -318,7 +876,48 @@
       "normal": "assets/sprites_25d/units/zombie_claw_mutant_normal.png",
       "emission": "assets/sprites_25d/units/zombie_claw_mutant_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "gore_extension": {
+        "albedo": "assets/sprites_25d/units/zombie_claw_mutant_gore_albedo.png",
+        "normal": "assets/sprites_25d/units/zombie_claw_mutant_gore_normal.png",
+        "emission": "assets/sprites_25d/units/zombie_claw_mutant_gore_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": false,
+        "is_toxic_acid": false,
+        "gib_palette": "gray",
+        "clipped_cells": 0,
+        "clips": {
+          "hit_flinch": {
+            "start": 0,
+            "count": 3,
+            "fps": 14,
+            "loop": false
+          },
+          "death_torso_blowapart": {
+            "start": 3,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_headshot_pop": {
+            "start": 9,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_limb_tear": {
+            "start": 15,
+            "count": 5,
+            "fps": 11,
+            "loop": false
+          }
+        }
+      }
     },
     {
       "id": "cmd_zombie_overlord",
@@ -329,7 +928,301 @@
       "normal": "assets/sprites_25d/units/cmd_zombie_overlord_normal.png",
       "emission": "assets/sprites_25d/units/cmd_zombie_overlord_emission.png",
       "has_emission": true,
-      "clipped_cells": 0
+      "clipped_cells": 0,
+      "gore_extension": {
+        "albedo": "assets/sprites_25d/units/cmd_zombie_overlord_gore_albedo.png",
+        "normal": "assets/sprites_25d/units/cmd_zombie_overlord_gore_normal.png",
+        "emission": "assets/sprites_25d/units/cmd_zombie_overlord_gore_emission.png",
+        "sheet_size": [
+          1920,
+          768
+        ],
+        "hframes": 20,
+        "vframes": 8,
+        "has_emission": false,
+        "is_toxic_acid": false,
+        "gib_palette": "gray",
+        "clipped_cells": 0,
+        "clips": {
+          "hit_flinch": {
+            "start": 0,
+            "count": 3,
+            "fps": 14,
+            "loop": false
+          },
+          "death_torso_blowapart": {
+            "start": 3,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_headshot_pop": {
+            "start": 9,
+            "count": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "death_limb_tear": {
+            "start": 15,
+            "count": 5,
+            "fps": 11,
+            "loop": false
+          }
+        }
+      }
     }
+  ],
+  "ranged_extension_clips": {
+    "aim_idle": {
+      "start": 0,
+      "count": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "walk_aim": {
+      "start": 4,
+      "count": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "shoot": {
+      "start": 10,
+      "count": 6,
+      "fps": 14,
+      "loop": true
+    },
+    "reload": {
+      "start": 16,
+      "count": 4,
+      "fps": 8,
+      "loop": false
+    }
+  },
+  "gore_extension_clips": {
+    "hit_flinch": {
+      "start": 0,
+      "count": 3,
+      "fps": 14,
+      "loop": false
+    },
+    "death_torso_blowapart": {
+      "start": 3,
+      "count": 6,
+      "fps": 12,
+      "loop": false
+    },
+    "death_headshot_pop": {
+      "start": 9,
+      "count": 6,
+      "fps": 12,
+      "loop": false
+    },
+    "death_limb_tear": {
+      "start": 15,
+      "count": 5,
+      "fps": 11,
+      "loop": false
+    }
+  },
+  "vfx": {
+    "vfx_muzzle_flash_25d": {
+      "file": "assets/sprites_25d/vfx/vfx_muzzle_flash_25d.png",
+      "emission": "assets/sprites_25d/vfx/vfx_muzzle_flash_25d_emission.png",
+      "size": [
+        256,
+        64
+      ],
+      "cell": [
+        64,
+        64
+      ],
+      "frames": 4
+    },
+    "vfx_bullet_tracer_25d": {
+      "file": "assets/sprites_25d/vfx/vfx_bullet_tracer_25d.png",
+      "size": [
+        128,
+        32
+      ],
+      "cell": [
+        64,
+        32
+      ],
+      "frames": 2,
+      "emissive": true
+    },
+    "vfx_shell_casing_25d": {
+      "file": "assets/sprites_25d/vfx/vfx_shell_casing_25d.png",
+      "size": [
+        64,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "frames": 4
+    },
+    "vfx_gunsmoke_25d": {
+      "file": "assets/sprites_25d/vfx/vfx_gunsmoke_25d.png",
+      "size": [
+        160,
+        32
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 5
+    },
+    "vfx_explosion_25d": {
+      "file": "assets/sprites_25d/vfx/vfx_explosion_25d.png",
+      "emission": "assets/sprites_25d/vfx/vfx_explosion_25d_emission.png",
+      "size": [
+        576,
+        96
+      ],
+      "cell": [
+        96,
+        96
+      ],
+      "frames": 6
+    }
+  },
+  "gore": {
+    "vfx_blood_burst_25d": {
+      "file": "assets/sprites_25d/gore/vfx_blood_burst_25d.png",
+      "size": [
+        320,
+        64
+      ],
+      "cell": [
+        64,
+        64
+      ],
+      "frames": 5
+    },
+    "vfx_acid_burst_25d": {
+      "file": "assets/sprites_25d/gore/vfx_acid_burst_25d.png",
+      "emission": "assets/sprites_25d/gore/vfx_acid_burst_25d_emission.png",
+      "size": [
+        320,
+        64
+      ],
+      "cell": [
+        64,
+        64
+      ],
+      "frames": 5
+    },
+    "gore_chunk_physics_sheet": {
+      "file": "assets/sprites_25d/gore/gore_chunk_physics_sheet.png",
+      "normal": "assets/sprites_25d/gore/gore_chunk_physics_sheet_normal.png",
+      "size": [
+        256,
+        64
+      ],
+      "cell": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "states": [
+        "air_block",
+        "velocity_stretch",
+        "impact_splash",
+        "flat_splat"
+      ]
+    },
+    "decal_blood_pool_sheet": {
+      "file": "assets/sprites_25d/gore/decal_blood_pool_sheet.png",
+      "size": [
+        384,
+        96
+      ],
+      "cell": [
+        96,
+        96
+      ],
+      "variants": 4
+    },
+    "decal_blood_skid_sheet": {
+      "file": "assets/sprites_25d/gore/decal_blood_skid_sheet.png",
+      "size": [
+        256,
+        64
+      ],
+      "cell": [
+        64,
+        64
+      ],
+      "variants": 4
+    },
+    "decal_acid_pool_sheet": {
+      "file": "assets/sprites_25d/gore/decal_acid_pool_sheet.png",
+      "emission": "assets/sprites_25d/gore/decal_acid_pool_sheet_emission.png",
+      "size": [
+        192,
+        96
+      ],
+      "cell": [
+        96,
+        96
+      ],
+      "variants": 2
+    },
+    "gib_parts_25d": {
+      "albedo": "assets/sprites_25d/gore/gib_parts_25d_albedo.png",
+      "normal": "assets/sprites_25d/gore/gib_parts_25d_normal.png",
+      "size": [
+        512,
+        128
+      ],
+      "cell": [
+        64,
+        64
+      ],
+      "hframes": 8,
+      "vframes": 2,
+      "rows": [
+        "green_decay",
+        "gray_elite"
+      ],
+      "parts": [
+        "head",
+        "torso_ribcage",
+        "arm_left",
+        "arm_right",
+        "leg",
+        "flesh_chunk",
+        "organ_chunk",
+        "bone_shard"
+      ]
+    },
+    "blood_soak_overlay_25d": {
+      "file": "assets/sprites_25d/gore/blood_soak_overlay_25d.png",
+      "size": [
+        96,
+        96
+      ]
+    }
+  },
+  "gore_models_3d": [
+    "assets/models_3d/models/gore/gib_green_head.glb",
+    "assets/models_3d/models/gore/gib_green_torso_ribcage.glb",
+    "assets/models_3d/models/gore/gib_green_arm_left.glb",
+    "assets/models_3d/models/gore/gib_green_arm_right.glb",
+    "assets/models_3d/models/gore/gib_green_leg.glb",
+    "assets/models_3d/models/gore/gib_green_flesh_chunk.glb",
+    "assets/models_3d/models/gore/gib_green_organ_chunk.glb",
+    "assets/models_3d/models/gore/gib_green_bone_shard.glb",
+    "assets/models_3d/models/gore/gib_gray_head.glb",
+    "assets/models_3d/models/gore/gib_gray_torso_ribcage.glb",
+    "assets/models_3d/models/gore/gib_gray_arm_left.glb",
+    "assets/models_3d/models/gore/gib_gray_arm_right.glb",
+    "assets/models_3d/models/gore/gib_gray_leg.glb",
+    "assets/models_3d/models/gore/gib_gray_flesh_chunk.glb",
+    "assets/models_3d/models/gore/gib_gray_organ_chunk.glb",
+    "assets/models_3d/models/gore/gib_gray_bone_shard.glb"
   ]
 }
