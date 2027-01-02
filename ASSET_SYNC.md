@@ -40,7 +40,7 @@
   - **Articulated 7-Node Character Convention (`voxel_unit_animator.gd`):** All 22 character `.glb` models face **`-Z` (forward)**, grounded at `Y = 0.0`, with exact 7-node hierarchy: `Root` → `Torso` → (`Head`, `ArmLeft`, `ArmRight`), plus `LegLeft`, `LegRight`.
   - **Vehicle Seat Marker Convention:** `vehicle_army_jeep.glb` includes 5 empty glTF transform nodes (`Seat_0`..`Seat_4`, imported as `Node3D` children of `vehicle_army_jeep` in Godot) for attaching up to 5 seated human units.
   - **2.5D Multi-Directional Normal-Mapped Pixel-Art Sprites (`assets/sprites_25d/`):** All 22 articulated character `.glb` models are also pre-baked into **8-direction animated pixel-art sprite sheets** (`1920 × 768` RGBA, `20 cols × 8 rows` of `96 × 96 px` crisp 1px-outlined cells at locked uniform density `22.22 px/m`, `0 / 3,520` clipped cells, feet anchored at `(48, 81)` px) paired with **OpenGL Tangent-Space Normal Maps** (`*_normal.png`, `+X right / +Y up / +Z out`) and **Emissive Glow Masks** (`*_emission.png`) so Godot 4.8 3D lights (campfires, torches, watchtower spotlights, day/night sun) illuminate the flat 2D billboard sprites dynamically inside the real 3D world (inspired by *"Pixel Art Sprites in a 3D World"*). Includes `assets/sprites_25d/manifest_25d.json`, `assets/sprites_25d/sprite_25d_lit.gdshader`, and reusable Blender 4.0+/5.3+ baker `assets/models_3d/scripts/blender_bake_25d_sprites.py`.
-  - **Verification & Catalog Sheets:** `assets/reference/decay_ranged_8_units_sheet.png` (all 8 ranged units' *Decay* `aim_idle`/`walk_aim`/`shoot`/`reload` extension strips), `assets/reference/decay_zombie_gore_8_units_sheet.png` (all 8 zombies' reworked `hit_flinch` & dismemberment strips), `assets/reference/decay_vfx_gibs_decals_sheet.png` (Part 3 VFX, stretch/flatten gore chunks, blood pools/skids & 16 modular gibs), `assets/reference/sprites_25d_baked_sheet.png` (base 22-unit 2.5D pixel-art sheets & campfire normal-map proof), `assets/reference/decay_style_22_units_sheet.png`, `assets/reference/unit_animations_vfx_sheet.png`, `assets/reference/environment_poi_pack_sheet.png`, `assets/reference/remodel_all_22_units_sheet.png`, `assets/reference/lowpoly_walls_sheet.png`, `assets/reference/master_catalog_buildings_world.png`, and `assets/reference/new_units_zombies_farms_sheet.png`.
+  - **Verification & Catalog Sheets:** `assets/reference/tactical_hud_pack_sheet.png` (weathered military steel HUD chrome & 20-icon verification sheet) + `assets/reference/hud_preview_01_night_siege.png` & `assets/reference/hud_preview_02_dusk_base_build.png` (target 1280×720 live in-game HUD layout references), `assets/reference/decay_ranged_8_units_sheet.png` (all 8 ranged units' *Decay* `aim_idle`/`walk_aim`/`shoot`/`reload` extension strips), `assets/reference/decay_zombie_gore_8_units_sheet.png` (all 8 zombies' reworked `hit_flinch` & dismemberment strips), `assets/reference/decay_vfx_gibs_decals_sheet.png` (Part 3 VFX, stretch/flatten gore chunks, blood pools/skids & 16 modular gibs), `assets/reference/sprites_25d_baked_sheet.png` (base 22-unit 2.5D pixel-art sheets & campfire normal-map proof), `assets/reference/decay_style_22_units_sheet.png`, `assets/reference/unit_animations_vfx_sheet.png`, `assets/reference/environment_poi_pack_sheet.png`, `assets/reference/remodel_all_22_units_sheet.png`, `assets/reference/lowpoly_walls_sheet.png`, `assets/reference/master_catalog_buildings_world.png`, and `assets/reference/new_units_zombies_farms_sheet.png`.
 - **Naming Convention:** All registered 2D & 3D assets use lowercase `snake_case` paths. Never rename/move/resize registered paths without marking `UPDATED` in Section 3 and logging `old -> new` in Section 4.
 
 ---
@@ -49,6 +49,9 @@
 
 *(Game Agent adds new asset requests or revision requests here as checklist items and logs them tagged `[Game Chat]` in Section 4. Asset Agent checks them off once fulfilled.)*
 
+- [x] `[User / Asset Chat]` **Weathered Military Steel & Hazard-Stripe Tactical RTS HUD Pack (Strict Real-Features-Only — NO Minimap, NO Fuel/Power/Ammo/Infection/Noise)**:
+  - Upgraded `ui_panel_frame.png` (`96×96`, 12px 9-slice), `ui_button_normal.png`/`ui_button_hover.png` (`96×48`, 10px 9-slice) & all 11 core `64×64` icons in-place (`UPDATED`) for zero-breakage drop-in polish.
+  - Created 25 new zero-text RGBA modular HUD chrome & tactical icon assets under `assets/ui/hud/` (tileable 45° yellow/black hazard headers & top bars, `320×84` Day/Night + Horde clock banner w/ crimson warning clasp, red/green live alert strips, steel/amber portrait sockets, beveled command tiles, `[1]–[5]` control-group tabs, segmented green HP / gold XP / crimson Boss / amber Horde bars, plus 9 new `64×64` feature-accurate icons). Verified in `assets/reference/tactical_hud_pack_sheet.png`, `hud_preview_01_night_siege.png`, and `hud_preview_02_dusk_base_build.png`. *(Fulfilled by `[Asset Chat]` on 2027-01-02.)*
 - [x] `[Game Chat]` Initial Sync: Push all 68 existing ready assets into `assets/` (plus `assets/manifest.json`) and merge the complete Section 1 art specs & Section 3 Ready Asset Registry from the Asset Chat into this file. *(Fulfilled by `[Asset Chat]` on 2026-12-30.)*
 - [x] `[Game Chat]` **Stylized Faceted Low-Poly Upgrade for Walls, Spikes & Existing Units (Keep Buildings Untouched!)**:
   - **Art Direction:** Upgrade **walls, fortifications, spikes/traps, and ALL characters/units** from blocky voxel cubes to **clean stylized flat-shaded low-poly 3D** (BrainchildPL low-poly RTS style). **All 5 existing buildings kept untouched.** *(Fulfilled by `[Asset Chat]` on 2026-12-30 — all 22 fortifications/traps & 6 existing characters restyled in-place and marked `UPDATED` in Section 3; verified in `lowpoly_walls_sheet.png` and `lowpoly_units_commanders_sheet.png`.)*
@@ -79,7 +82,7 @@
 
 *(Valid statuses: `READY`, `UPDATED`, `DEPRECATED`. All 2D sprites/UI verified RGBA with 0 alpha/border errors and zero baked text; all 114 `.glb` 3D assets verified binary-clean with exact 7-node hierarchy on all 22 articulated characters.)*
 
-### 2D Sprites, Terrain, VFX & UI (97 Assets)
+### 2D Sprites, Terrain, VFX & UI (122 Assets)
 
 | Status | Category | Path | Dimensions (px) | Grid / Footprint | Notes |
 |---|---|---|---|---|---|
@@ -125,17 +128,17 @@
 | `READY` | VFX | `assets/vfx/fx_acid_splat_sheet.png` | `256×64` | `4×1` (`64×64` cells) | Transparent RGBA; 4-frame horizontal toxic acid splash strip |
 | `READY` | VFX | `assets/vfx/fx_explosion_sheet.png` | `640×128` | `5×1` (`128×128` cells) | Transparent RGBA; 5-frame horizontal explosion & smoke strip |
 | `READY` | VFX | `assets/vfx/fx_blood_decal.png` | `128×128` | Static | Transparent RGBA; subtle dark crimson/infected ground splatter decal |
-| `READY` | UI (Status Icon) | `assets/ui/icon_wood.png` | `64×64` | Static | Transparent RGBA; Wood resource icon (no text) |
-| `READY` | UI (Status Icon) | `assets/ui/icon_primary.png` | `64×64` | Static | Transparent RGBA; Scrap resource icon (no text) |
-| `READY` | UI (Status Icon) | `assets/ui/icon_food.png` | `64×64` | Static | Transparent RGBA; Food resource icon (roasted meat & golden wheat, no text) |
-| `READY` | UI (Status Icon) | `assets/ui/icon_supply.png` | `64×64` | Static | Transparent RGBA; Supply / population icon (blue accent, no text) |
-| `READY` | UI (Status Icon) | `assets/ui/icon_wave.png` | `64×64` | Static | Transparent RGBA; Zombie wave alert icon (no text) |
-| `READY` | UI (Command Icon) | `assets/ui/icon_move.png` | `64×64` | Static | Transparent RGBA; Move command arrow icon (no text) |
-| `READY` | UI (Command Icon) | `assets/ui/icon_attack.png` | `64×64` | Static | Transparent RGBA; Attack command crosshair icon (no text) |
-| `READY` | UI (Command Icon) | `assets/ui/icon_stop.png` | `64×64` | Static | Transparent RGBA; Stop command halt icon (no text) |
-| `READY` | UI (Command Icon) | `assets/ui/icon_build.png` | `64×64` | Static | Transparent RGBA; Build command icon (no text) |
-| `READY` | UI (Command Icon) | `assets/ui/icon_repair.png` | `64×64` | Static | Transparent RGBA; Repair command wrench/spark icon (no text) |
-| `READY` | UI (Command Icon) | `assets/ui/icon_upgrade.png` | `64×64` | Static | Transparent RGBA; Upgrade command golden chevrons icon (no text) |
+| `UPDATED` | UI (Status Icon) | `assets/ui/icon_wood.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled tactical stacked timber logs icon (no text) |
+| `UPDATED` | UI (Status Icon) | `assets/ui/icon_primary.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled tactical interlocking scrap gears icon (no text) |
+| `UPDATED` | UI (Status Icon) | `assets/ui/icon_food.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled tactical wheat & ration icon (no text) |
+| `UPDATED` | UI (Status Icon) | `assets/ui/icon_supply.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled tactical green squad silhouettes icon (no text) |
+| `UPDATED` | UI (Status Icon) | `assets/ui/icon_wave.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled crimson zombie horde skull alert icon (no text) |
+| `UPDATED` | UI (Command Icon) | `assets/ui/icon_move.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled military olive-green move arrow icon (no text) |
+| `UPDATED` | UI (Command Icon) | `assets/ui/icon_attack.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled tactical amber attack crosshair icon (no text) |
+| `UPDATED` | UI (Command Icon) | `assets/ui/icon_stop.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled crimson octagonal halt icon (no text) |
+| `UPDATED` | UI (Command Icon) | `assets/ui/icon_build.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled crossed hammer & steel wrench build icon (no text) |
+| `UPDATED` | UI (Command Icon) | `assets/ui/icon_repair.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled brushed steel tactical wrench repair icon (no text) |
+| `UPDATED` | UI (Command Icon) | `assets/ui/icon_upgrade.png` | `64×64` | Static | Transparent RGBA; 2×-supersampled double golden tactical chevrons upgrade icon (no text) |
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_hq.png` | `128×128` | Static | Transparent RGBA; Command HQ build-card portrait (no text) |
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_shelter.png` | `128×128` | Static | Transparent RGBA; Supply Shelter build-card portrait (no text) |
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_barracks.png` | `128×128` | Static | Transparent RGBA; Combat Barracks build-card portrait (no text) |
@@ -176,10 +179,35 @@
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_campfire.png` | `128×128` | Static | Transparent RGBA; Glowing stone campfire build-card portrait (no text) |
 | `READY` | UI (Build Portrait) | `assets/ui/portrait_torch_post.png` | `128×128` | Static | Transparent RGBA; Lit iron-brazier wooden perimeter torch post build-card portrait (no text) |
 | `READY` | UI (Enemy POI Portrait) | `assets/ui/portrait_zombie_hive.png` | `128×128` | Static | Transparent RGBA; Dark-crimson rimmed glowing toxic-green Zombie Hive target portrait (no text) |
-| `READY` | UI (9-Slice Frame) | `assets/ui/ui_panel_frame.png` | `96×96` | 9-slice (`12px` margin) | Transparent RGBA; dark riveted steel HUD panel frame (no text) |
-| `READY` | UI (Minimap Frame) | `assets/ui/ui_minimap_frame.png` | `256×256` | Transparent cutout | Transparent RGBA; steel radar bezel with blue corner brackets (no text) |
-| `READY` | UI (9-Slice Button) | `assets/ui/ui_button_normal.png` | `96×48` | 9-slice (`10px` margin) | Transparent RGBA; dark steel button normal state (no text) |
-| `READY` | UI (9-Slice Button) | `assets/ui/ui_button_hover.png` | `96×48` | 9-slice (`10px` margin) | Transparent RGBA; highlighted blue-steel button hover state (no text) |
+| `UPDATED` | UI (9-Slice Frame) | `assets/ui/ui_panel_frame.png` | `96×96` | 9-slice (`12px` margin) | Transparent RGBA; weathered brushed olive-gunmetal steel HUD frame w/ corner rivets (no text) |
+| `READY` | UI (Minimap Frame) | `assets/ui/ui_minimap_frame.png` | `256×256` | Transparent cutout | Transparent RGBA; legacy untouched frame (game uses minimap-free Horizon Compass) |
+| `UPDATED` | UI (9-Slice Button) | `assets/ui/ui_button_normal.png` | `96×48` | 9-slice (`10px` margin) | Transparent RGBA; beveled weathered olive-gunmetal steel button normal state (no text) |
+| `UPDATED` | UI (9-Slice Button) | `assets/ui/ui_button_hover.png` | `96×48` | 9-slice (`10px` margin) | Transparent RGBA; warm amber-gold active/hover rimmed steel button (no text) |
+| `READY` | UI (HUD Chrome) | `assets/ui/hud/ui_panel_hazard_header.png` | `192×96` | 9-slice (`16/16/24/14`, `TILE` horiz.) | Transparent RGBA; riveted olive-steel panel w/ seamless tileable 45° yellow/black hazard top bar (no text) |
+| `READY` | UI (HUD Chrome) | `assets/ui/hud/ui_top_bar_frame.png` | `192×64` | 9-slice (`16/16/14/14`, `TILE` horiz.) | Transparent RGBA; riveted gunmetal top resource/utility bar w/ seamless tileable bottom hazard edge (no text) |
+| `READY` | UI (HUD Chrome) | `assets/ui/hud/ui_clock_banner.png` | `320×84` | Fixed / 9-slice (`24/24/16/16`) | Transparent RGBA; top-center Day/Night & Horde banner w/ 45° hazard wings & crimson bottom warning clasp (no text) |
+| `READY` | UI (HUD Alert) | `assets/ui/hud/ui_alert_strip_red.png` | `192×40` | 9-slice (`12/12/8/8`) | Transparent RGBA; crimson-accented dark steel danger alert & boss header banner (no text) |
+| `READY` | UI (HUD Alert) | `assets/ui/hud/ui_alert_strip_green.png` | `192×40` | 9-slice (`12/12/8/8`) | Transparent RGBA; olive-green accented dark steel status/repair notification banner (no text) |
+| `READY` | UI (HUD Socket) | `assets/ui/hud/ui_portrait_slot.png` | `96×96` | 9-slice (`10px` margin) | Transparent RGBA; recessed gunmetal steel squad portrait socket (no text) |
+| `READY` | UI (HUD Socket) | `assets/ui/hud/ui_portrait_slot_active.png` | `96×96` | 9-slice (`10px` margin) | Transparent RGBA; glowing amber-gold rimmed active Commander/unit portrait socket (no text) |
+| `READY` | UI (HUD Tile) | `assets/ui/hud/ui_cmd_tile_normal.png` | `80×80` | 9-slice (`8px` margin) | Transparent RGBA; beveled square dark-steel command/quick-build tile (no text) |
+| `READY` | UI (HUD Tile) | `assets/ui/hud/ui_cmd_tile_active.png` | `80×80` | 9-slice (`8px` margin) | Transparent RGBA; warm amber-lit beveled square active/selected command tile (no text) |
+| `READY` | UI (HUD Tab) | `assets/ui/hud/ui_tab_normal.png` | `48×36` | 9-slice (`6px` margin) | Transparent RGBA; dark steel `[1]–[5]` control group tab normal state (no text) |
+| `READY` | UI (HUD Tab) | `assets/ui/hud/ui_tab_active.png` | `48×36` | 9-slice (`6px` margin) | Transparent RGBA; lime-olive active `[1]–[5]` control group tab (no text) |
+| `READY` | UI (HUD Bar) | `assets/ui/hud/ui_bar_bg.png` | `128×20` | 9-slice (`4px` margin) | Transparent RGBA; recessed dark gunmetal progress bar track (no text) |
+| `READY` | UI (HUD Bar) | `assets/ui/hud/ui_bar_fill_hp.png` | `128×16` | Fill texture | Transparent RGBA; segmented tactical green unit/building HP fill bar (no text) |
+| `READY` | UI (HUD Bar) | `assets/ui/hud/ui_bar_fill_xp.png` | `128×16` | Fill texture | Transparent RGBA; segmented warm amber-gold Commander XP fill bar (no text) |
+| `READY` | UI (HUD Bar) | `assets/ui/hud/ui_bar_fill_boss.png` | `128×16` | Fill texture | Transparent RGBA; glossy crimson Zombie Overlord Boss & Night Siege fill bar (no text) |
+| `READY` | UI (HUD Bar) | `assets/ui/hud/ui_bar_fill_horde.png` | `128×16` | Fill texture | Transparent RGBA; burning amber-orange Next Night Horde countdown fill bar (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_day_night.png` | `64×64` | Static | Transparent RGBA; half-sun / half-moon Day/Night cycle emblem (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_warning_tri.png` | `64×64` | Static | Transparent RGBA; crimson military hazard warning triangle icon (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_hold_shield.png` | `64×64` | Static | Transparent RGBA; amber tactical Hold Position / defensive shield icon (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_gate_toggle.png` | `64×64` | Static | Transparent RGBA; steel sliding checkpoint gates toggle (`[G]`) icon (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_jeep_unload.png` | `64×64` | Static | Transparent RGBA; tactical green Army Jeep passenger disembark (`[U]`) icon (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_commander_star.png` | `64×64` | Static | Transparent RGBA; gold Commander recruit/hero star (`[R]`) icon (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_direct_control.png` | `64×64` | Static | Transparent RGBA; amber tactical steering/reticle Hybrid Direct Control (`[TAB]`) icon (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_save_disk.png` | `64×64` | Static | Transparent RGBA; crisp metallic tactical Quick Save (`[F5]`) disk icon (no text) |
+| `READY` | UI (HUD Icon) | `assets/ui/hud/icon_settings_gear.png` | `64×64` | Static | Transparent RGBA; brushed steel tactical settings gear icon (no text) |
 
 ---
 
@@ -386,12 +414,19 @@
 | `READY` | 2.5D Modular Gibs | `assets/sprites_25d/gore/gib_parts_25d_albedo.png` (+ `_normal.png`) | `512×128` (×2) | `8×2` (`64×64`) | Row 0 Green Decay, Row 1 Gray Elite — Cols `0..7`: `head`, `torso_ribcage`, `arm_left`, `arm_right`, `leg`, `flesh_chunk`, `organ_chunk`, `bone_shard` |
 | `READY` | 2.5D Blood-Soak | `assets/sprites_25d/gore/blood_soak_overlay_25d.png` | `96×96` | Static mask | Gradual clothing blood-soak overlay mask for wounded/resting zombies |
 
-*(Additional preserved files also synced in repo: `assets/manifest.json`, upgraded archetype-aware animator `assets/models_3d/scripts/voxel_unit_animator.gd`, reusable Blender 2.5D sprite baker `assets/models_3d/scripts/blender_bake_25d_sprites.py`, visual references & master catalog sheets in `assets/reference/` including `sprites_25d_baked_sheet.png`, `decay_style_22_units_sheet.png`, `unit_animations_vfx_sheet.png`, `environment_poi_pack_sheet.png`, `remodel_all_22_units_sheet.png`, `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, `master_catalog_buildings_world.png`, `new_units_zombies_farms_sheet.png`, and 13 finished-game concept/3D vision renders in `assets/reference/finished_game_shots/finished_shot_01_forest_overview.jpg`–`finished_shot_13_city_scavenge_ambush.jpg`, 6 bonus text-free UI icons in `assets/ui/extras/`, and `.vox` sources in `assets/models_3d/vox/`.)*
+*(Additional preserved files also synced in repo: `assets/manifest.json`, upgraded archetype-aware animator `assets/models_3d/scripts/voxel_unit_animator.gd`, reusable Blender 2.5D sprite baker `assets/models_3d/scripts/blender_bake_25d_sprites.py`, visual references & master catalog sheets in `assets/reference/` including `tactical_hud_pack_sheet.png`, `hud_preview_01_night_siege.png`, `hud_preview_02_dusk_base_build.png`, `sprites_25d_baked_sheet.png`, `decay_style_22_units_sheet.png`, `unit_animations_vfx_sheet.png`, `environment_poi_pack_sheet.png`, `remodel_all_22_units_sheet.png`, `lowpoly_walls_sheet.png`, `lowpoly_units_commanders_sheet.png`, `master_catalog_buildings_world.png`, `new_units_zombies_farms_sheet.png`, and 13 finished-game concept/3D vision renders in `assets/reference/finished_game_shots/finished_shot_01_forest_overview.jpg`–`finished_shot_13_city_scavenge_ambush.jpg`, 6 bonus text-free UI icons in `assets/ui/extras/`, and `.vox` sources in `assets/models_3d/vox/`.)*
 
 ---
 
 ## Section 4: Recent Changes
 
+- **2027-01-02 `[Asset Chat]`:** **Delivered Weathered Military Steel & Hazard-Stripe Tactical RTS HUD Pack (`14` Upgraded In-Place `assets/ui/` Files + `25` New Modular `assets/ui/hud/` Files + `3` Reference Previews):**
+  - **In-Place Drop-In Upgrades (`UPDATED`, exact filenames & 9-slice margins preserved):** Restyled `assets/ui/ui_panel_frame.png` (`96×96`, 12px margin), `ui_button_normal.png` & `ui_button_hover.png` (`96×48`, 10px margin), and all 11 core `64×64` icons (`icon_wood`, `icon_primary`, `icon_food`, `icon_supply`, `icon_wave`, `icon_move`, `icon_attack`, `icon_stop`, `icon_build`, `icon_repair`, `icon_upgrade`) in brushed weathered olive-gunmetal steel, corner rivets, and 2×-supersampled tactical stencil icons.
+  - **25 New Modular HUD Chrome & Icon Assets (`READY`, `assets/ui/hud/`, zero baked text, transparent RGBA):**
+    - Frames & Strips (`16`): `ui_panel_hazard_header.png` (`192×96`, tile-seamless 45° yellow/black hazard top bar), `ui_top_bar_frame.png` (`192×64`, tile-seamless bottom hazard edge), `ui_clock_banner.png` (`320×84`, Day/Night + Horde banner w/ crimson bottom warning clasp), `ui_alert_strip_red.png` & `ui_alert_strip_green.png` (`192×40`), `ui_portrait_slot.png` & `ui_portrait_slot_active.png` (`96×96`), `ui_cmd_tile_normal.png` & `ui_cmd_tile_active.png` (`80×80`), `ui_tab_normal.png` & `ui_tab_active.png` (`48×36`), `ui_bar_bg.png` (`128×20`), `ui_bar_fill_hp.png`, `ui_bar_fill_xp.png`, `ui_bar_fill_boss.png`, `ui_bar_fill_horde.png` (`128×16`).
+    - Feature-Accurate Icons (`9`, `64×64`): `icon_day_night.png`, `icon_warning_tri.png`, `icon_hold_shield.png`, `icon_gate_toggle.png`, `icon_jeep_unload.png`, `icon_commander_star.png`, `icon_direct_control.png`, `icon_save_disk.png`, `icon_settings_gear.png`.
+  - **Strict Real-Features-Only Guarantee:** Strictly NO minimap (uses the game's Minimap-Free Tactical Horizon Compass right beneath `ui_clock_banner.png`), and strictly ONLY the 4 real resources (`SURVIVORS`, `WOOD`, `SCRAP`, `FOOD` + `HQ Tier` button) — zero Fuel/Power/Ammo/Infection/Noise bars.
+  - **Visual Verification & Wiring Note for `[Game Chat]`:** See `assets/reference/tactical_hud_pack_sheet.png`, `assets/reference/hud_preview_01_night_siege.png`, and `assets/reference/hud_preview_02_dusk_base_build.png` for the exact target HUD layout. When wiring `ui_panel_hazard_header.png` and `ui_top_bar_frame.png` into `StyleBoxTexture` in `game/scripts/ui/HUD.gd`, set `axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE` with `texture_margin_left = 16, texture_margin_right = 16` so the 45° yellow/black hazard stripes tile cleanly at any viewport width with zero stretching! Registry now tracks **122 2D sprites/UI**, **114 3D `.glb` models**, **114 2.5D unit sheets** (`66` base + `48` extension), and **19 2.5D VFX/Gore sheets**.
 - **2027-01-02 `[Game Chat]`:** **Installed 30 Additional Curated GameDev Skills Across All 5 Featured GitHub Repos (`40` Total in `.agents/skills/` + Antigravity Skill Library; Updated `GEMINI.md` Section 5):**
   - **`htdt/godogen` (2):** `engine-guide`, `asset-gen`.
   - **`gamedev-skills/awesome-gamedev-agent-skills` (+17 new, 27 total):** `godot-shaders`, `godot-animation`, `godot-audio`, `godot-export`, `godot-nodes-scenes`, `godot-physics`, `godot-resources`, `godot-signals-groups`, `game-visuals`, `shader-programming`, `camera-systems`, `game-ui-ux`, `input-systems`, `audio-design`, `ai-behavior-trees-utility-ai`, `level-design`, `tower-defense`.
