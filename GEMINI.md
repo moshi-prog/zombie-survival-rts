@@ -67,9 +67,13 @@ Because cloud conversations run in separate VMs, GitHub (`moshi-prog/zombie-surv
 
 ## 5. Installed Game-Development Skills (`.agents/skills/`)
 
-Curated from `gamedev-skills/awesome-gamedev-agent-skills` specifically for this **Godot `4.8` 3D Infinite Open-World Zombie Survival RTS**:
-- **Godot 4 Core:** `godot-3d-essentials`, `godot-gdscript`, `godot-ui-control`, `godot-gdscript-headless-testing`
-- **RTS & Open-World Disciplines:** `game-feel`, `game-ai`, `performance-optimization`, `procedural-gen`, `save-systems`
-- **Genre:** `survival-crafting`
+Curated (`40` total) across the 5 open-source GameDev skill repositories specifically for this **Godot `4.8` 3D Infinite Open-World Zombie Survival RTS** (installed in both `.agents/skills/` and Antigravity's skill library):
+- **Godogen (`htdt/godogen` — 2):** `engine-guide` (Godot 4 GDScript traps, headless build gates & capture), `asset-gen`
+- **Awesome GameDev Agent Skills (`gamedev-skills/awesome-gamedev-agent-skills` — 27):**
+  - *Godot 4 Engine (12):* `godot-3d-essentials`, `godot-gdscript`, `godot-ui-control`, `godot-gdscript-headless-testing`, `godot-shaders`, `godot-animation`, `godot-audio`, `godot-export`, `godot-nodes-scenes`, `godot-physics`, `godot-resources`, `godot-signals-groups`
+  - *RTS, Visuals, Shaders, AI & Polish Disciplines (15):* `game-feel`, `game-ai`, `ai-behavior-trees-utility-ai`, `performance-optimization`, `procedural-gen`, `save-systems`, `survival-crafting`, `tower-defense`, `game-visuals`, `shader-programming`, `camera-systems`, `game-ui-ux`, `input-systems`, `audio-design`, `level-design`
+- **Claude Code Game Studios (`Donchitos/Claude-Code-Game-Studios` — 7, adapted cleanly for Antigravity):** `balance-check`, `design-review`, `ux-review`, `qa-plan`, `smoke-check`, `playtest-report`, `release-checklist`
+- **Three.js Game Skills (`majidmanzarpour/threejs-game-skills` — 2 transferable 3D craft guides):** `threejs-aaa-graphics-builder`, `threejs-aaa-vfx-builder` (art direction, lighting, silhouette & 5-beat VFX choreography principles)
+- **Agent Sprite Forge (`0x0funky/agent-sprite-forge` — 2 UI/icon/2D FX art skills):** `generate2dsprite`, `generate2dmedia`
 
-For any Godot / gameplay / AI / feel / save / performance task, consult the relevant skill in `.agents/skills/` (also installed in Antigravity's skills library) and follow its verification checks before pushing.
+For any Godot / gameplay / shader / VFX / AI / audio / UX / balance / QA task, consult the relevant skill in `.agents/skills/` (or Antigravity's skill library) and follow its verification checks before pushing.

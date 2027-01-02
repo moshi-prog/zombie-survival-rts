@@ -10,9 +10,13 @@
   - **Windows Desktop:** `game/build/windows/UrbanOutbreakRTS.exe` (`104 MB`, self-contained embedded PCK)
   - **Linux Desktop:** `game/build/linux/UrbanOutbreakRTS.x86_64` (`77 MB`, self-contained embedded PCK)
 - **GitHub Repo:** `moshi-prog/zombie-survival-rts` (public, attached to project)
-- **Installed GameDev Skills (`.agents/skills/` — 10 curated from `awesome-gamedev-agent-skills`):**
-  - `godot-3d-essentials`, `godot-gdscript`, `godot-ui-control`, `godot-gdscript-headless-testing`, `game-feel`, `game-ai`, `performance-optimization`, `procedural-gen`, `save-systems`, `survival-crafting` (documented in `GEMINI.md` Section 5).
-- **Assets Synced (`556bf9d` → all `READY`):** `72` 3D `.glb` models + `94` 2D PNGs registered in `ASSET_SYNC.md` Section 3 (`0` missing, `0` unverified `UPDATED` entries; `assets/` kept 100% pure).
+- **Installed GameDev Skills (`.agents/skills/` — 40 curated across 5 repos, documented in `GEMINI.md` Section 5):**
+  - *Godogen (2):* `engine-guide`, `asset-gen`
+  - *Awesome GameDev (27):* 12 Godot 4 skills (`godot-3d-essentials`, `godot-gdscript`, `godot-ui-control`, `godot-gdscript-headless-testing`, `godot-shaders`, `godot-animation`, `godot-audio`, `godot-export`, `godot-nodes-scenes`, `godot-physics`, `godot-resources`, `godot-signals-groups`) + 15 RTS/Visual/Shader/Audio/AI disciplines (`game-feel`, `game-ai`, `ai-behavior-trees-utility-ai`, `performance-optimization`, `procedural-gen`, `save-systems`, `survival-crafting`, `tower-defense`, `game-visuals`, `shader-programming`, `camera-systems`, `game-ui-ux`, `input-systems`, `audio-design`, `level-design`)
+  - *Claude Code Game Studios (7):* `balance-check`, `design-review`, `ux-review`, `qa-plan`, `smoke-check`, `playtest-report`, `release-checklist`
+  - *Three.js AAA Craft (2):* `threejs-aaa-graphics-builder`, `threejs-aaa-vfx-builder`
+  - *Agent Sprite Forge (2):* `generate2dsprite`, `generate2dmedia`
+- **Assets Synced (ready to wire next from `19e4b2e`):** `114` 3D `.glb` models (incl. Environment/POI Pack, 10 3D Action VFX, 16 Gore Gibs, Decay v4 units), `97` 2D sprites/UI, `114` 2.5D unit sheets (`manifest_25d.json` v2), and `19` 2.5D VFX/Gore sheets (`assets/` kept 100% pure).
 
 ## Complete Feature Inventory (Milestones 1–5 + GameDev-Skills & Visual Overhaul)
 1. **Infinite 3D Open World, Stylized Flat Shading, Windy Foliage, Moving Clouds, Cascaded Shadows & DoF:**
@@ -37,6 +41,7 @@
    - `SaveManager.gd` autoload — Quick Save `[F5]` / Quick Load `[F9]` + safe-boundary Dawn autosave with `SAVE_VERSION = 1`, stringified world seed, atomic `.tmp` → `.bak` rotation → rename, and automatic corrupt-primary fallback to `.bak`.
 
 ## Recent Game Chat Updates
+- **2027-01-02:** Installed **30 additional curated GameDev skills** across all 5 featured GitHub repos (`htdt/godogen`, `gamedev-skills/awesome-gamedev-agent-skills`, `Donchitos/Claude-Code-Game-Studios`, `majidmanzarpour/threejs-game-skills`, `0x0funky/agent-sprite-forge`), bringing total installed skills to **40** in `.agents/skills/` and Antigravity's skill library (`GEMINI.md` Section 5 updated).
 - **2026-12-30:** **Stylized 3D Visual Overhaul** — Added true flat shading (`flat_terrain`, `flat_shaded_prop`), faceted triangulated terrain, windy trees (`wind_tree`) & swaying 3-blade grass/wildflowers (`wind_grass`), GPU-instanced moving 3D clouds + synchronized moving cloud shadows + wind leaves/night fireflies (`CloudSystem.gd`), **4-Split Cascaded Shadow Maps (PSSM + PCF13)**, **SSAO + Glow + AgX color grading**, and **zoom-synced WebGL2 Depth of Field** (`tilt_shift_dof.gdshader` + `DoF: ON/OFF` HUD toggle + `Alt+Middle-Drag` pitch tilt). Verified visually in OpenGL3 and re-deployed to GitHub Pages.
 - **2026-12-30:** Installed 10 curated skills from `awesome-gamedev-agent-skills` (`.agents/skills/` + Antigravity skill library) and incorporated `SpatialHash` boid separation, `SaveManager` atomic `.bak` persistence + Dawn autosave, `RTSCamera` trauma shake + hit-stop (`Shake: ON/OFF` HUD toggle), `VFXHelper` pooled meshes & `Label3D` floating popups, `TONE_MAPPER_AGX`, placement/recoil squash-and-stretch, and zero-leak cleanup. Re-verified headlessly (`VERIFY_ALL_OK` + `check_3d_scene.gd`) and re-deployed to GitHub Pages (`https://moshi-prog.github.io/zombie-survival-rts/`).
 - **2026-12-30:** Published live Web build on GitHub Pages (`gh-pages` branch) at `https://moshi-prog.github.io/zombie-survival-rts/`.
